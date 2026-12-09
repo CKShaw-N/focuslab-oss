@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+import { Button } from "@/components/ui";
+import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
+
+export function NumberTrainingFocus({
+  title,
+  children,
+}: {
+  readonly title: string;
+  readonly children: ReactNode;
+}) {
+  const [active, setActive] = useState(false);
+  const [started, setStarted] = useState(false);
+  const surface = useRef<HTMLElement>(null);
+  const entry = useRef<HTMLButtonElement>(null);
+  useTrainingFocus(active, surface);
+  useEffect(() => {
+    if (!active && started) entry.current?.focus({ preventScroll: true });
+  }, [active, started]);
+
+  if (!active)
+    return (
+      <div className="number-training-entry">
+        <h2>{title}</h2>
+        <p>
+          {started
+            ? "本页内的题目和输入已保留；离开页面或切换训练栏目不会保存本轮进度。"
+            : "点击开始，进入独立专注界面。"}
+        </p>
+        <Button
+          ref={entry}
+          onClick={() => {
+            setStarted(true);
+            setActive(true);
+          }}
+        >
+          {started ? `继续${title}` : `开始${title}`}
+        </Button>
+      </div>
+    );
+
+  return createPortal(
+    <section
+      ref={surface}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title}专注训练`}
+      tabIndex={-1}
+      className="number-training-focus"
+    >
+      <header className="number-training-focus__toolbar">
+        <strong>{title}</strong>
+        <Button variant="secondary" onClick={() => setActive(false)}>
+          暂停并返回
+        </Button>
+      </header>
+      {children}
+    </section>,
+    document.body,
+  );
+}

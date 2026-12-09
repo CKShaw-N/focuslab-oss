@@ -1,0 +1,498 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  PARENT
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum ModuleCategory {
+  ATTENTION
+  MEMORY
+  LANGUAGE
+  MATH
+}
+
+enum ModuleStatus {
+  INSTALLED_ACTIVE
+  INSTALLED_DISABLED
+  UNINSTALLED
+  DEPRECATED
+}
+
+enum TaskFrequency {
+  DAILY
+  WEEKLY
+}
+
+enum TrainingSessionStatus {
+  RUNNING
+  COMPLETED
+  ABANDONED
+}
+
+enum NumberCodeSource {
+  SYSTEM
+  CUSTOM
+}
+
+enum ArithmeticOperation {
+  ADD
+  SUBTRACT
+  MULTIPLY
+  DIVIDE
+  MIXED
+}
+
+enum ArithmeticCompletedBy {
+  QUESTIONS_COMPLETE
+  TIME_LIMIT
+  ABANDONED
+}
+
+enum FlashcardReviewRating {
+  AGAIN
+  HARD
+  GOOD
+  EASY
+}
+
+enum GuardianSessionRevocationReason {
+  LOGOUT
+  REMOTE
+  SECURITY
+}
+
+enum GuardianSecurityEventSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model User {
+  id          String     @id @default(uuid()) @db.Uuid
+  authUserId  String?    @unique @db.Uuid
+  role        UserRole
+  displayName String     @db.VarChar(80)
+  status      UserStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime?  @db.Timestamptz(3)
+
+  children                       ChildProfile[]
+  createdTasks                   DailyTask[]                             @relation("DailyTaskCreator")
+  operationLogs                  OperationLog[]                          @relation("OperationLogActor")
+  deviceSessions                 GuardianDeviceSession[]
+  securityNotificationPreference GuardianSecurityNotificationPreference?
+
+  @@index([role, status])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model GuardianDeviceSession {
+  id                String                           @id @default(uuid()) @db.Uuid
+  userId            String                           @db.Uuid
+  tokenHash         String                           @unique @db.Char(64)
+  deviceLabel       String                           @db.VarChar(120)
+  clientFingerprint String                           @db.Char(64)
+  createdAt         DateTime                         @default(now()) @db.Timestamptz(3)
+  lastSeenAt        DateTime                         @default(now()) @db.Timestamptz(3)
+  expiresAt         DateTime                         @db.Timestamptz(3)
+  revokedAt         DateTime?                        @db.Timestamptz(3)
+  revocationReason  GuardianSessionRevocationReason?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, revokedAt, expiresAt])
+  @@map("guardian_device_sessions")
+}
+
+model ChildProfile {
+  id              String    @id @default(uuid()) @db.Uuid
+  ownerUserId     String    @db.Uuid
+  legacyProfileId String?   @db.VarChar(64)
+  name            String    @db.VarChar(40)
+  age             Int       @db.SmallInt
+  timezone        String    @default("UTC") @db.VarChar(64)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt       DateTime? @db.Timestamptz(3)
+
+  owner             User                     @relation(fields: [ownerUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  moduleSettings    ModuleSetting[]
+  modulePermissions ParentModulePermission[]
+  dailyTasks        DailyTask[]
+  trainingSessions  TrainingSession[]
+  flashcardDecks    FlashcardDeck[]
+  numberCodes       NumberCode[]
+  migrationReceipts DataMigrationReceipt[]
+
+  @@unique([ownerUserId, legacyProfileId])
+  @@index([ownerUserId])
+  @@index([deletedAt])
+  @@map("child_profiles")
+}
+
+model ModuleDefinition {
+  id               String         @id @default(uuid()) @db.Uuid
+  moduleKey        String         @unique @db.VarChar(80)
+  name             String         @db.VarChar(120)
+  description      String         @db.Text
+  currentVersion   String         @db.VarChar(32)
+  route            String         @db.VarChar(255)
+  settingsRoute    String?        @db.VarChar(255)
+  iconAsset        String         @db.VarChar(255)
+  category         ModuleCategory
+  minAge           Int            @db.SmallInt
+  maxAge           Int            @db.SmallInt
+  supportedDevices Json
+  permissions      Json
+  configurable     Boolean        @default(false)
+  removable        Boolean        @default(true)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+  deletedAt        DateTime?      @db.Timestamptz(3)
+
+  installation ModuleInstallation?
+
+  @@index([category, deletedAt])
+  @@map("module_definitions")
+}
+
+model ModuleInstallation {
+  id                 String       @id @default(uuid()) @db.Uuid
+  moduleDefinitionId String       @unique @db.Uuid
+  installedVersion   String       @db.VarChar(32)
+  status             ModuleStatus @default(INSTALLED_ACTIVE)
+  enabled            Boolean      @default(true)
+  homeVisible        Boolean      @default(true)
+  sortOrder          Int          @default(0)
+  installedAt        DateTime     @default(now()) @db.Timestamptz(3)
+  uninstalledAt      DateTime?    @db.Timestamptz(3)
+  createdAt          DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @db.Timestamptz(3)
+
+  definition       ModuleDefinition         @relation(fields: [moduleDefinitionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  settings         ModuleSetting[]
+  permissions      ParentModulePermission[]
+  dailyTasks       DailyTask[]
+  trainingSessions TrainingSession[]
+  operationLogs    OperationLog[]
+
+  @@index([enabled, homeVisible, sortOrder])
+  @@index([status])
+  @@map("module_installations")
+}
+
+model ModuleSetting {
+  id                   String    @id @default(uuid()) @db.Uuid
+  moduleInstallationId String    @db.Uuid
+  childProfileId       String?   @db.Uuid
+  scopeKey             String    @db.VarChar(96)
+  settingKey           String    @db.VarChar(96)
+  value                Json
+  schemaVersion        Int       @default(1)
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt            DateTime? @db.Timestamptz(3)
+
+  installation ModuleInstallation @relation(fields: [moduleInstallationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  child        ChildProfile?      @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([moduleInstallationId, scopeKey, settingKey])
+  @@index([childProfileId, deletedAt])
+  @@map("module_settings")
+}
+
+model ParentModulePermission {
+  id                   String    @id @default(uuid()) @db.Uuid
+  childProfileId       String    @db.Uuid
+  moduleInstallationId String    @db.Uuid
+  authorized           Boolean   @default(true)
+  allowedSizes         Json
+  allowedModes         Json
+  sessionMinutes       Int       @db.SmallInt
+  dailyMinutes         Int       @db.SmallInt
+  availabilityWindows  Json
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt            DateTime? @db.Timestamptz(3)
+
+  child        ChildProfile       @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  installation ModuleInstallation @relation(fields: [moduleInstallationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([childProfileId, moduleInstallationId])
+  @@index([moduleInstallationId, authorized, deletedAt])
+  @@map("parent_module_permissions")
+}
+
+model DailyTask {
+  id                   String        @id @default(uuid()) @db.Uuid
+  childProfileId       String        @db.Uuid
+  createdByUserId      String        @db.Uuid
+  moduleInstallationId String        @db.Uuid
+  sourceKey            String        @db.VarChar(160)
+  title                String        @db.VarChar(120)
+  frequency            TaskFrequency
+  targetMinutes        Int           @db.SmallInt
+  scheduledFor         DateTime      @db.Date
+  completedAt          DateTime?     @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+  deletedAt            DateTime?     @db.Timestamptz(3)
+
+  child        ChildProfile       @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy    User               @relation("DailyTaskCreator", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  installation ModuleInstallation @relation(fields: [moduleInstallationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([childProfileId, sourceKey])
+  @@index([childProfileId, scheduledFor, completedAt])
+  @@index([moduleInstallationId])
+  @@map("daily_tasks")
+}
+
+model TrainingSession {
+  id                   String                @id @default(uuid()) @db.Uuid
+  childProfileId       String                @db.Uuid
+  moduleInstallationId String                @db.Uuid
+  sourceKey            String                @db.VarChar(160)
+  sessionKind          String                @db.VarChar(80)
+  status               TrainingSessionStatus
+  startedAt            DateTime              @db.Timestamptz(3)
+  completedAt          DateTime?             @db.Timestamptz(3)
+  durationMs           Int?
+  accuracy             Decimal?              @db.Decimal(5, 2)
+  errorCount           Int                   @default(0)
+  settingsSnapshot     Json
+  summary              Json
+  schemaVersion        Int                   @default(1)
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+
+  child            ChildProfile       @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  installation     ModuleInstallation @relation(fields: [moduleInstallationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  events           TrainingEvent[]
+  reviewRecords    ReviewRecord[]
+  arithmeticDetail ArithmeticSession?
+
+  @@unique([childProfileId, sourceKey])
+  @@index([childProfileId, completedAt(sort: Desc)])
+  @@index([moduleInstallationId, completedAt(sort: Desc)])
+  @@map("training_sessions")
+}
+
+model TrainingEvent {
+  id                String   @id @default(uuid()) @db.Uuid
+  trainingSessionId String   @db.Uuid
+  sequence          Int
+  eventType         String   @db.VarChar(80)
+  occurredAt        DateTime @db.Timestamptz(3)
+  durationMs        Int?
+  correct           Boolean?
+  payload           Json
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  trainingSession TrainingSession @relation(fields: [trainingSessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([trainingSessionId, sequence])
+  @@index([trainingSessionId, occurredAt])
+  @@map("training_events")
+}
+
+model FlashcardDeck {
+  id             String    @id @default(uuid()) @db.Uuid
+  childProfileId String    @db.Uuid
+  sourceKey      String    @db.VarChar(160)
+  title          String    @db.VarChar(120)
+  description    String?   @db.Text
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt      DateTime? @db.Timestamptz(3)
+
+  child ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cards Flashcard[]
+
+  @@unique([childProfileId, sourceKey])
+  @@index([childProfileId, deletedAt])
+  @@map("flashcard_decks")
+}
+
+model Flashcard {
+  id                String    @id @default(uuid()) @db.Uuid
+  flashcardDeckId   String    @db.Uuid
+  sourceKey         String    @db.VarChar(160)
+  frontText         String    @db.Text
+  backText          String    @db.Text
+  imageUrl          String?   @db.Text
+  pronunciationText String?   @db.Text
+  exampleSentence   String?   @db.Text
+  mnemonicHint      String?   @db.Text
+  tags              String[]
+  familiarity       Int       @default(0) @db.SmallInt
+  nextReviewAt      DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt         DateTime? @db.Timestamptz(3)
+
+  deck          FlashcardDeck  @relation(fields: [flashcardDeckId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  reviewRecords ReviewRecord[]
+
+  @@unique([flashcardDeckId, sourceKey])
+  @@index([flashcardDeckId, deletedAt])
+  @@index([nextReviewAt, deletedAt])
+  @@map("flashcards")
+}
+
+model ReviewRecord {
+  id                String                @id @default(uuid()) @db.Uuid
+  flashcardId       String                @db.Uuid
+  trainingSessionId String?               @db.Uuid
+  sourceKey         String                @db.VarChar(160)
+  rating            FlashcardReviewRating
+  reviewedAt        DateTime              @db.Timestamptz(3)
+  previousReviewAt  DateTime?             @db.Timestamptz(3)
+  nextReviewAt      DateTime?             @db.Timestamptz(3)
+  intervalMinutes   Int
+  familiarityBefore Int                   @db.SmallInt
+  familiarityAfter  Int                   @db.SmallInt
+  createdAt         DateTime              @default(now()) @db.Timestamptz(3)
+
+  flashcard       Flashcard        @relation(fields: [flashcardId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  trainingSession TrainingSession? @relation(fields: [trainingSessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([flashcardId, sourceKey])
+  @@index([flashcardId, reviewedAt(sort: Desc)])
+  @@index([trainingSessionId])
+  @@map("review_records")
+}
+
+model NumberCode {
+  id             String           @id @default(uuid()) @db.Uuid
+  childProfileId String?          @db.Uuid
+  number         Int              @db.SmallInt
+  source         NumberCodeSource
+  chinese        String           @db.VarChar(80)
+  english        String           @db.VarChar(80)
+  imageSource    String           @db.Text
+  action         String           @db.Text
+  story          String           @db.Text
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+  deletedAt      DateTime?        @db.Timestamptz(3)
+
+  child ChildProfile? @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([childProfileId, number, deletedAt])
+  @@index([source, deletedAt])
+  @@map("number_codes")
+}
+
+model ArithmeticSession {
+  trainingSessionId  String                @id @db.Uuid
+  operation          ArithmeticOperation
+  minOperand         Int
+  maxOperand         Int
+  questionCount      Int
+  timeLimitSeconds   Int?
+  allowNegative      Boolean               @default(false)
+  allowRemainder     Boolean               @default(false)
+  retryWrongAnswers  Boolean               @default(true)
+  hintsEnabled       Boolean               @default(true)
+  startingDifficulty Int                   @db.SmallInt
+  finalDifficulty    Int                   @db.SmallInt
+  completedBy        ArithmeticCompletedBy
+  createdAt          DateTime              @default(now()) @db.Timestamptz(3)
+
+  trainingSession TrainingSession @relation(fields: [trainingSessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("arithmetic_sessions")
+}
+
+model OperationLog {
+  id                   String                         @id @default(uuid()) @db.Uuid
+  actorUserId          String?                        @db.Uuid
+  moduleInstallationId String?                        @db.Uuid
+  action               String                         @db.VarChar(96)
+  entityType           String                         @db.VarChar(96)
+  entityId             String                         @db.VarChar(160)
+  summary              String                         @db.Text
+  metadata             Json
+  requestId            String?                        @unique @db.VarChar(160)
+  occurredAt           DateTime                       @default(now()) @db.Timestamptz(3)
+  acknowledgedAt       DateTime?                      @db.Timestamptz(3)
+  archivedAt           DateTime?                      @db.Timestamptz(3)
+  securitySeverity     GuardianSecurityEventSeverity?
+
+  actor        User?               @relation("OperationLogActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  installation ModuleInstallation? @relation(fields: [moduleInstallationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([occurredAt(sort: Desc)])
+  @@index([actorUserId, occurredAt(sort: Desc)])
+  @@index([actorUserId, acknowledgedAt, occurredAt(sort: Desc)])
+  @@index([actorUserId, archivedAt, securitySeverity, occurredAt(sort: Desc)])
+  @@index([moduleInstallationId, occurredAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("operation_logs")
+}
+
+model GuardianSecurityNotificationPreference {
+  userId          String                        @id @db.Uuid
+  minimumSeverity GuardianSecurityEventSeverity @default(INFO)
+  createdAt       DateTime                      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                      @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("guardian_security_notification_preferences")
+}
+
+model AiGenerationDailyBudget {
+  scopeId String @db.VarChar(128)
+  day DateTime @db.Date
+  attempts Int @default(0)
+
+  @@id([scopeId, day])
+  @@map("ai_generation_daily_budgets")
+}
+
+model AiGenerationRequest {
+  scopeId String @db.VarChar(128)
+  requestId String @db.Uuid
+  fingerprint String @db.Char(64)
+  state String @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime? @db.Timestamptz(3)
+
+  @@id([scopeId, requestId])
+  @@index([scopeId, state])
+  @@map("ai_generation_requests")
+}
+
+model DataMigrationReceipt {
+  id                String   @id @default(uuid()) @db.Uuid
+  childProfileId    String   @db.Uuid
+  storageKey        String   @db.VarChar(160)
+  envelopeVersion   Int
+  sourceFingerprint String   @db.VarChar(128)
+  importedCounts    Json
+  importedAt        DateTime @default(now()) @db.Timestamptz(3)
+
+  child ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([childProfileId, storageKey, sourceFingerprint])
+  @@index([childProfileId, importedAt(sort: Desc)])
+  @@map("data_migration_receipts")
+}

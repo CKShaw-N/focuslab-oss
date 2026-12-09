@@ -1,0 +1,73 @@
+.language-app {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: var(--color-ink);
+}
+.language-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+.language-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-block: 0.5rem;
+}
+.language-notice {
+  color: var(--color-ink-muted);
+  line-height: 1.7;
+}
+.language-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+.language-art {
+  width: min(100%, 14rem);
+  justify-self: center;
+}
+.language-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-block: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+.language-panel label {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.language-panel input,
+.language-panel select,
+.language-panel textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+.language-panel textarea {
+  min-height: 12rem;
+}
+.language-panel li {
+  margin-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.language-panel h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .language-layout {
+    grid-template-columns: 1fr;
+  }
+  .language-art {
+    display: none;
+  }
+}

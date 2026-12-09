@@ -1,0 +1,391 @@
+/* Phase 14 visual-system overrides. Imported last to retire the former blue/glass skin safely. */
+
+.card,
+.modal,
+.sidebar,
+.top-navigation,
+.module-management-card,
+.admin-module-summary .card,
+.admin-module-filters,
+.module-management-card__switches,
+.module-management-card__details dl div,
+.flashcards-header,
+.flashcard-study-card,
+.flashcard-deck-item,
+.flashcard-library-card,
+.number-memory-header,
+.number-code-grid__item,
+.number-code-detail,
+.number-code-visual,
+.number-choice-option,
+.number-sequence-memorize,
+.parent-stats div,
+.schulte-trainer,
+.schulte-trainer__toolbar,
+.schulte-trainer__status > div,
+.schulte-grid,
+.schulte-grid-stage,
+.schulte-settings__modes .switch,
+.arithmetic-question-card,
+.arithmetic-stats .card {
+  backdrop-filter: none;
+}
+
+.admin-module-summary .card,
+.module-management-card,
+.admin-module-filters,
+.module-management-card__switches,
+.module-management-card__details dl div,
+.module-operation-log,
+.parent-stats div,
+.parent-report-list li,
+.parent-schulte-restrictions fieldset,
+.flashcards-header,
+.flashcard-study-card,
+.flashcard-deck-item,
+.flashcard-library-card,
+.number-memory-header,
+.number-code-grid__item,
+.number-code-detail,
+.number-code-visual,
+.number-code-editor,
+.number-code-transfer,
+.number-choice-option,
+.number-sequence-memorize,
+.number-sequence-answer,
+.schulte-trainer,
+.schulte-trainer__toolbar,
+.schulte-trainer__status > div,
+.schulte-grid,
+.schulte-grid-stage,
+.schulte-settings__modes .switch,
+.schulte-analysis,
+.arithmetic-question-card,
+.arithmetic-wrong-list li {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: none;
+  color: var(--color-ink);
+}
+
+.admin-module-summary .card:hover,
+.module-management-card:hover,
+.flashcard-deck-item:hover,
+.number-code-grid__item:hover,
+.number-choice-option:hover:not(:disabled) {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  box-shadow: none;
+}
+
+.module-management-card__icon,
+.admin-module-summary__icon,
+.admin-module-section-heading__icon {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+  box-shadow: none;
+  color: var(--color-primary);
+}
+
+.admin-module-summary__icon--success {
+  color: var(--color-success);
+}
+
+.admin-module-summary__icon--warning {
+  color: var(--color-warning);
+}
+
+.admin-module-manager__notice {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-success);
+}
+
+.admin-module-manager__alert,
+.parent-notice--error,
+.flashcard-message--error,
+.number-memory-message--error,
+.arithmetic-message--error,
+.schulte-message--error {
+  border-color: rgb(255 92 85 / 32%);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.module-management-card__details code,
+.module-operation-log__meta,
+.parent-report-note,
+.parent-task-row p,
+.flashcard-section-header p,
+.flashcard-record-list p,
+.flashcard-library-card small,
+.number-memory-header p,
+.number-code-detail p,
+.schulte-trainer__header p,
+.schulte-analysis p,
+.arithmetic-hint,
+.arithmetic-wrong-list time {
+  color: var(--color-ink-muted);
+}
+
+.module-management-card__switches,
+.module-management-card__details dl div,
+.parent-stats div,
+.flashcard-deck-item[data-selected="true"],
+.number-code-grid__item[aria-pressed="true"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+/* Keep management actions on a plain surface, without background artwork. */
+.module-management-card__header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
+.module-management-card__header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.module-management-card__header h2,
+.module-management-card__header p,
+.module-management-card__order {
+  color: var(--color-ink);
+}
+
+/* Training mode: stable, high-contrast, low-density surfaces only. */
+.flashcards-app,
+.number-memory-app,
+.arithmetic-app,
+.schulte-trainer {
+  background: var(--color-canvas);
+}
+
+.flashcards-header,
+.number-memory-header,
+.arithmetic-header,
+.schulte-trainer__header {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.schulte-trainer__back,
+.schulte-settings__back {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
+.schulte-trainer__back:hover,
+.schulte-settings__back:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.number-memory-header::after {
+  display: none;
+}
+
+.flashcard-study-card,
+.number-choice-prompt,
+.number-sequence-memorize,
+.arithmetic-question-card .card__body {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.flashcard-study-card__side,
+.number-choice-prompt > strong,
+.number-sequence-values strong,
+.arithmetic-question,
+.schulte-trainer__status strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bright lime task tiles require dark foregrounds for readable numeric content. */
+.number-choice-prompt > strong,
+.number-sequence-values strong {
+  color: var(--color-on-primary);
+}
+
+.flashcard-study-card__answer {
+  width: min(100%, 34rem);
+  justify-items: center;
+  border-color: var(--color-border);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+}
+
+.number-training-feedback,
+.arithmetic-message,
+.schulte-feedback {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
+.number-training-feedback[data-result="correct"],
+.schulte-feedback[data-feedback="correct"],
+.schulte-message--success {
+  border-color: var(--color-primary-border);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.number-training-feedback[data-result="incorrect"],
+.schulte-feedback[data-feedback="incorrect"] {
+  border-color: rgb(255 92 85 / 32%);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.schulte-grid {
+  padding: var(--schulte-padding, var(--space-3));
+}
+
+.schulte-grid__cell {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-soft);
+  box-shadow: none;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.schulte-grid__cell:hover:not(:disabled),
+.schulte-grid__cell:focus-visible {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.schulte-grid__cell[data-completed="true"] {
+  border-color: var(--color-primary);
+  border-style: double;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.schulte-grid__cell[data-tone="blue"] {
+  border-color: var(--color-primary);
+  border-style: solid;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.schulte-grid__cell[data-tone="coral"] {
+  border-color: var(--color-danger);
+  border-style: dashed;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.schulte-grid__cell[data-tone="gold"] {
+  border-color: var(--color-warning);
+  border-style: double;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.schulte-grid__cell[data-tone="teal"] {
+  border-color: var(--color-ink-muted);
+  border-style: dotted;
+  background: var(--color-surface-soft);
+  color: var(--color-ink-muted);
+}
+
+.schulte-landscape-notice {
+  border-color: rgb(255 200 87 / 32%);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.schulte-progress progress,
+.schulte-progress progress::-webkit-progress-bar {
+  background: var(--color-surface-soft);
+}
+
+.schulte-progress progress::-webkit-progress-value {
+  background: var(--color-primary);
+}
+
+.schulte-results,
+.arithmetic-results__hero {
+  background: var(--gradient-primary);
+  box-shadow: none;
+  color: var(--color-on-primary);
+}
+
+.schulte-results {
+  border: 1px solid var(--color-primary-border);
+}
+
+.arithmetic-results__hero {
+  border-bottom-color: var(--color-primary-border);
+}
+
+.schulte-results p,
+.schulte-results dt,
+.arithmetic-results__hero p {
+  color: var(--color-on-primary-muted);
+}
+
+.schulte-results > div > .badge {
+  border-color: var(--color-primary-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.schulte-results > dl > div {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.schulte-results > dl dt {
+  color: var(--color-ink-muted);
+}
+
+.schulte-results > dl dd {
+  color: var(--color-ink);
+}
+
+.schulte-results dd,
+.arithmetic-stats strong {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.arithmetic-stats .card,
+.arithmetic-wrong-list li {
+  background: var(--color-surface);
+}
+
+.arithmetic-wrong-list li > div:last-of-type strong {
+  color: var(--color-primary);
+}
+
+.number-code-visual--emoji {
+  color: var(--color-ink);
+}
+
+.number-code-grid__item[data-custom="true"]::after {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+@media (max-width: 48rem) {
+  .schulte-trainer,
+  .flashcards-app,
+  .number-memory-app,
+  .arithmetic-app {
+    gap: var(--space-4);
+  }
+}

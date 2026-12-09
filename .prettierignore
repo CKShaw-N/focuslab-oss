@@ -1,0 +1,7 @@
+.next
+.npm-cache
+coverage
+node_modules
+outputs
+work
+package-lock.json

@@ -1,0 +1,362 @@
+.arithmetic-app[data-focus-mode="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-canvas);
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-header {
+  display: none;
+}
+.arithmetic-focus-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.arithmetic-focus-bar h1 {
+  font-size: 1rem;
+  margin: 0;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-training {
+  gap: 8px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-training__meta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-question-card .card__body {
+  padding: 16px;
+  gap: 12px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-answer-form {
+  gap: 8px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-answer-form .input {
+  min-height: 44px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-notes {
+  padding: 12px;
+  gap: 8px;
+}
+.arithmetic-app[data-focus-mode="true"] .arithmetic-notes textarea {
+  height: 96px;
+}
+@media (max-width: 760px) {
+  .arithmetic-app[data-focus-mode="true"] .arithmetic-notes p {
+    display: none;
+  }
+}
+
+.arithmetic-app {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 1080px);
+  margin: 0 auto;
+}
+
+.arithmetic-header,
+.arithmetic-settings__intro,
+.arithmetic-training__meta,
+.arithmetic-results__heading,
+.arithmetic-results__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.arithmetic-header {
+  padding: clamp(var(--space-6), 5vw, var(--space-10));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.arithmetic-header h1 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -0.045em;
+}
+
+.arithmetic-header p,
+.arithmetic-settings__intro p,
+.arithmetic-results__hero p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.arithmetic-settings,
+.arithmetic-question-card,
+.arithmetic-results .card {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--color-primary) 10%, transparent);
+  backdrop-filter: blur(22px);
+}
+
+.arithmetic-settings__intro h2,
+.arithmetic-results h2,
+.arithmetic-results h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.arithmetic-level {
+  flex: 0 0 auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 750;
+}
+
+.arithmetic-settings__form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.arithmetic-settings__switches {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.arithmetic-settings__form > .button,
+.arithmetic-settings__form > .arithmetic-message {
+  grid-column: 1 / -1;
+}
+
+.arithmetic-training {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.arithmetic-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-4);
+}
+.arithmetic-workspace .arithmetic-question-card .card__body {
+  padding: var(--space-6);
+}
+.arithmetic-workspace .arithmetic-question {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+}
+.arithmetic-notes {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.arithmetic-notes p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.arithmetic-notes textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+.arithmetic-saved-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .arithmetic-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.arithmetic-training__meta {
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.arithmetic-question-card .card__body {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: clamp(var(--space-6), 8vw, 5rem);
+  text-align: center;
+}
+
+.arithmetic-question {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(3rem, 12vw, 7.5rem);
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.arithmetic-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.arithmetic-answer-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 180px));
+  justify-content: center;
+  gap: var(--space-4);
+  width: min(100%, 420px);
+}
+
+.arithmetic-answer-form .field:only-of-type,
+.arithmetic-answer-form .arithmetic-message,
+.arithmetic-answer-form .button {
+  grid-column: 1 / -1;
+}
+
+.arithmetic-answer-form .input {
+  min-height: 64px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.arithmetic-message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+.arithmetic-message--error {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
+.arithmetic-results {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.arithmetic-results__hero {
+  padding: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.arithmetic-results__content {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface);
+}
+
+.arithmetic-results__hero .badge {
+  margin-bottom: var(--space-3);
+}
+
+.arithmetic-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.arithmetic-stats .card__body {
+  display: grid;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.arithmetic-stats strong {
+  color: var(--color-primary-strong);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+}
+
+.arithmetic-stats span,
+.arithmetic-results__heading span,
+.arithmetic-wrong-list span,
+.arithmetic-wrong-list time {
+  color: var(--color-text-muted);
+}
+
+.arithmetic-wrong-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arithmetic-wrong-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+
+.arithmetic-wrong-list li > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (max-width: 760px) {
+  .arithmetic-header,
+  .arithmetic-settings__intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .arithmetic-settings__form,
+  .arithmetic-settings__switches,
+  .arithmetic-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .arithmetic-wrong-list li {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .arithmetic-training__meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .arithmetic-answer-form {
+    grid-template-columns: 1fr;
+  }
+
+  .arithmetic-answer-form .field {
+    grid-column: 1;
+  }
+
+  .arithmetic-results__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,31 @@
+.pomodoro-widget {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 40;
+}
+.pomodoro-panel {
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  border: 1px solid #60654d;
+  border-radius: 16px;
+  padding: 16px;
+  background: #151810;
+  color: #f5f5ef;
+  box-shadow: 0 8px 32px #0008;
+}
+.pomodoro-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pomodoro-panel p {
+  font-size: 0.875rem;
+}
+.pomodoro-clock {
+  display: block;
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+}

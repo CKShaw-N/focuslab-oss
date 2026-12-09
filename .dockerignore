@@ -1,0 +1,15 @@
+.git
+.next
+.npm-cache
+coverage
+node_modules
+outputs
+playwright-report
+src/generated
+test-results
+tmp
+work
+.env
+.env.*
+docker.env
+*.tsbuildinfo

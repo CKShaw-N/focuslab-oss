@@ -1,0 +1,610 @@
+.schulte-trainer {
+  width: min(100%, 72rem);
+  min-height: calc(100vh - 8rem);
+  margin-inline: auto;
+  padding: clamp(var(--space-5), 4vw, var(--space-10));
+  border-radius: var(--radius-xl);
+  background: rgb(241 246 253 / 94%);
+  color: var(--color-ink);
+}
+
+.schulte-trainer__header,
+.schulte-trainer__toolbar,
+.schulte-trainer__status,
+.schulte-progress,
+.schulte-results {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.schulte-trainer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.schulte-trainer__header h1 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.schulte-trainer__header p {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.schulte-trainer__back,
+.schulte-settings__back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 82%);
+  color: var(--color-primary-strong);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.schulte-trainer__toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 74%);
+  box-shadow: var(--shadow-sm);
+}
+
+.schulte-trainer__toolbar .field {
+  width: min(100%, 14rem);
+}
+
+.schulte-trainer__marking-toggle {
+  min-width: 11rem;
+}
+
+.schulte-trainer__marking-toggle .switch__description {
+  max-width: 12rem;
+}
+
+.schulte-trainer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.schulte-trainer__status {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-block: var(--space-5);
+}
+
+.schulte-trainer__status > div {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 76%);
+  text-align: center;
+}
+
+.schulte-trainer__status span,
+.schulte-progress span {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.schulte-trainer__status strong {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xl);
+}
+
+.schulte-progress {
+  margin-bottom: var(--space-4);
+}
+
+.schulte-progress > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.schulte-progress progress {
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  accent-color: var(--color-primary-strong);
+}
+
+.schulte-grid {
+  display: grid;
+  width: min(100%, var(--schulte-container-size, 42rem));
+  aspect-ratio: 1;
+  gap: var(--schulte-gap, clamp(0.25rem, 1vw, 0.625rem));
+  margin-inline: auto;
+  padding: var(--schulte-padding, clamp(0.5rem, 2vw, 1rem));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 82%);
+  box-shadow: var(--shadow-md);
+}
+
+.schulte-grid__cell {
+  display: grid;
+  width: var(--schulte-cell-size, auto);
+  height: var(--schulte-cell-size, auto);
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  border: 1px solid rgb(90 111 170 / 28%);
+  border-radius: clamp(0.5rem, 1.5vw, 1rem);
+  background: #ffffff;
+  box-shadow:
+    0 0.5rem 1.25rem rgb(54 76 132 / 10%),
+    inset 0 1px 0 #ffffff;
+  color: #162446;
+  font: inherit;
+  font-size: var(--schulte-font-size, clamp(1rem, 5vw, 2.25rem));
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.schulte-grid-stage {
+  display: grid;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  place-items: center;
+}
+
+.schulte-landscape-notice {
+  display: none;
+  width: min(100%, 42rem);
+  margin: 0 auto var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgb(171 106 25 / 28%);
+  border-radius: var(--radius-md);
+  background: rgb(255 245 220 / 92%);
+  color: #7a4810;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.schulte-trainer:fullscreen {
+  min-height: 100%;
+  overflow: auto;
+  padding: var(--space-4);
+  border-radius: 0;
+  background: var(--color-surface-soft);
+}
+
+.schulte-trainer:fullscreen .schulte-trainer__header {
+  display: none;
+}
+
+.schulte-trainer:fullscreen .schulte-trainer__toolbar,
+.schulte-trainer:fullscreen .schulte-trainer__status,
+.schulte-trainer:fullscreen .schulte-progress {
+  width: min(100%, 80rem);
+}
+
+.schulte-trainer:fullscreen .schulte-trainer__status {
+  margin-block: var(--space-3);
+}
+
+.schulte-trainer:fullscreen .schulte-progress {
+  margin-bottom: var(--space-3);
+}
+
+.schulte-grid[data-grid-size="10"] .schulte-grid__cell,
+.schulte-grid[data-grid-size="15"] .schulte-grid__cell {
+  border-radius: clamp(0.2rem, 0.6vw, 0.5rem);
+  box-shadow: none;
+}
+
+.schulte-grid__cell:hover:not(:disabled),
+.schulte-grid__cell:focus-visible {
+  border-color: var(--color-primary-strong);
+  transform: translateY(-0.125rem);
+}
+
+.schulte-grid__cell[data-completed="true"] {
+  border-color: rgb(45 120 96 / 22%);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  opacity: 0.72;
+}
+
+.schulte-grid__cell[data-tone="blue"] {
+  border-color: rgb(47 101 210 / 34%);
+  background: rgb(231 240 255 / 92%);
+  color: #244fa8;
+}
+
+.schulte-grid__cell[data-tone="coral"] {
+  border-color: rgb(211 93 93 / 34%);
+  background: rgb(255 235 233 / 92%);
+  color: #a43d43;
+}
+
+.schulte-grid__cell[data-tone="gold"] {
+  border-color: rgb(191 137 27 / 34%);
+  background: rgb(255 247 217 / 92%);
+  color: #8a6110;
+}
+
+.schulte-grid__cell[data-tone="teal"] {
+  border-color: rgb(26 139 137 / 34%);
+  background: rgb(224 248 245 / 92%);
+  color: #116e6d;
+}
+
+.schulte-grid[data-status="paused"] .schulte-grid__cell:not([data-completed="true"]) {
+  background: var(--color-neutral-soft);
+  color: var(--color-ink-muted);
+}
+
+.schulte-feedback {
+  width: min(100%, 42rem);
+  min-height: 3rem;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 70%);
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.schulte-feedback[data-feedback="incorrect"] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.schulte-feedback[data-feedback="correct"] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.schulte-results {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 84%);
+  box-shadow: var(--shadow-md);
+}
+
+.schulte-results h2 {
+  margin: var(--space-2) 0 var(--space-5);
+}
+
+.schulte-results dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+
+.schulte-results dl div {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+}
+
+.schulte-results dt {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.schulte-results dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.schulte-analysis {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgb(241 246 253 / 72%);
+}
+
+.schulte-analysis h3,
+.schulte-analysis p {
+  margin-top: 0;
+}
+
+.schulte-analysis__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.schulte-analysis__metrics p {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 82%);
+}
+
+.schulte-analysis__metrics strong {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.schulte-analysis__disclaimer {
+  margin-bottom: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}
+
+.schulte-message {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+}
+
+.schulte-message--error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.schulte-message--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.schulte-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.schulte-settings__sizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.schulte-settings__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.schulte-settings__sizes .switch,
+.schulte-settings__modes .switch {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 68%);
+}
+
+.schulte-trainer[data-distraction-free="true"][data-session-status="running"]
+  .schulte-trainer__status
+  > div:not(:nth-child(2)),
+.schulte-trainer[data-distraction-free="true"][data-session-status="running"] .schulte-progress,
+.schulte-trainer[data-distraction-free="true"][data-session-status="running"] .schulte-feedback {
+  display: none;
+}
+
+.schulte-trainer[data-distraction-free="true"][data-session-status="running"]
+  .schulte-trainer__status {
+  grid-template-columns: minmax(10rem, 20rem);
+  justify-content: center;
+}
+
+.schulte-settings__back {
+  align-self: flex-start;
+}
+
+@media (max-width: 48rem) {
+  .schulte-trainer__header,
+  .schulte-trainer__toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .schulte-trainer__toolbar .field {
+    width: 100%;
+  }
+
+  .schulte-trainer__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+
+  .schulte-trainer__actions .button {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .schulte-trainer__actions .button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .schulte-trainer__status,
+  .schulte-results dl,
+  .schulte-settings__sizes,
+  .schulte-settings__modes,
+  .schulte-analysis__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .schulte-trainer {
+    padding: var(--space-4);
+  }
+
+  .schulte-trainer__header h1 {
+    font-size: 2.5rem;
+  }
+
+  .schulte-trainer__status {
+    gap: var(--space-2);
+  }
+
+  .schulte-trainer__status > div {
+    padding: var(--space-2);
+  }
+
+  .schulte-grid {
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .schulte-landscape-notice {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schulte-grid__cell {
+    transition: none;
+  }
+}
+
+/* Dedicated training screen, independent of the settings page scroll position. */
+.schulte-trainer[data-focus-mode="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border-radius: 0;
+  overflow: auto;
+  background: var(--color-canvas);
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__header,
+.schulte-trainer[data-focus-mode="true"]
+  .schulte-trainer__toolbar
+  > :not(.schulte-trainer__actions) {
+  display: none;
+}
+
+.schulte-focus-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__toolbar,
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__status,
+.schulte-trainer[data-focus-mode="true"] .schulte-progress {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.schulte-trainer[data-arithmetic="true"] .schulte-grid__cell {
+  font-size: clamp(11px, calc(var(--schulte-cell-size, 90px) * 0.13), 24px);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  padding: 2px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-feedback {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 4px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__toolbar {
+  display: block;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__actions .button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__status {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__status > div {
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-trainer__status strong {
+  font-size: 1rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-progress > div {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-progress progress {
+  display: block;
+  height: 4px;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-grid-stage {
+  flex: 1 1 0;
+  min-height: 260px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.schulte-trainer[data-focus-mode="true"] .schulte-feedback {
+  min-height: 0;
+  font-size: 0.75rem;
+}

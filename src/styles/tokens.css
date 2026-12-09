@@ -1,0 +1,102 @@
+:root {
+  /* Approved FocusLab lime palette */
+  --color-canvas: #090a08;
+  --color-surface: #121410;
+  --color-surface-translucent: #121410;
+  --color-surface-soft: #1a1d17;
+  --color-surface-subtle: #1a1d17;
+  --color-surface-empty: #121410;
+  --color-ink: #f7f8f3;
+  --color-ink-muted: #a5aa9c;
+  --color-border: rgb(255 255 255 / 10%);
+  --color-border-hover: rgb(184 255 0 / 54%);
+  --color-border-dashed: rgb(255 255 255 / 24%);
+  --color-neutral-soft: #1a1d17;
+  --color-control-inactive: #a5aa9c;
+  --color-primary: #b8ff00;
+  --color-primary-strong: #b8ff00;
+  --color-primary-dark: #528900;
+  --color-primary-soft: rgb(184 255 0 / 12%);
+  --color-primary-hover: rgb(184 255 0 / 10%);
+  --color-primary-border: rgb(184 255 0 / 30%);
+  --color-on-primary: #090a08;
+  --color-on-primary-muted: #121410;
+  --color-secondary: #b8ff00;
+  --color-secondary-soft: rgb(184 255 0 / 10%);
+  --color-accent: #b8ff00;
+  --color-accent-soft: rgb(184 255 0 / 12%);
+  --color-success: #b8ff00;
+  --color-success-soft: rgb(184 255 0 / 12%);
+  --color-warning: #ffc857;
+  --color-warning-soft: rgb(255 200 87 / 12%);
+  --color-danger: #ff5c55;
+  --color-danger-soft: rgb(255 92 85 / 12%);
+  --color-focus: #b8ff00;
+  --color-overlay: rgb(9 10 8 / 82%);
+
+  /* Lime gradient is reserved for approved hero/result surfaces. */
+  --gradient-canvas: #090a08;
+  --gradient-primary: linear-gradient(135deg, #b8ff00 0%, #528900 100%);
+  --gradient-selected: #b8ff00;
+  --gradient-glass: #121410;
+  --glass-blur: 0;
+
+  /* Typography */
+  --font-sans: Inter, "SF Pro Text", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: Inter, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: clamp(2rem, 4vw, 3.25rem);
+  --line-height-tight: 1.18;
+  --line-height-normal: 1.55;
+  --font-weight-medium: 600;
+  --font-weight-bold: 750;
+
+  /* 8-point spacing scale plus the required 4px half-step. */
+  --space-1: 0.25rem;
+  --space-control-inset: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --mobile-page-padding: 1.25rem;
+
+  /* Radius */
+  --radius-sm: 0.75rem;
+  --radius-indicator: 0.25rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 0.75rem 2rem rgb(0 0 0 / 20%);
+  --shadow-md: 0 1.25rem 3rem rgb(0 0 0 / 28%);
+  --shadow-lg: 0 2rem 5rem rgb(0 0 0 / 36%);
+  --shadow-control: 0 0.25rem 0.75rem rgb(0 0 0 / 34%);
+  --shadow-focus: 0 0 0 0.25rem rgb(184 255 0 / 24%);
+
+  /* Responsive breakpoints (mirrored in src/lib/breakpoints.ts) */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --content-max: 90rem;
+  --sidebar-width: 15rem;
+  --header-height: 5.5rem;
+  --transition-fast: 160ms ease;
+}
+
+:root[data-theme="performance-matrix"] {
+  --content-max: 94rem;
+  --sidebar-width: 13rem;
+}

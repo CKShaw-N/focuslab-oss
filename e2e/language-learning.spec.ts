@@ -1,0 +1,124 @@
+import { expect, test } from "@playwright/test";
+
+test("mobile language learning saves results and retries only incorrect items", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.request.put("/api/mock-session", { data: { role: "child" } });
+  await page.goto("/child/modules/language-learning");
+  await page.getByRole("button", { name: "开始学习", exact: true }).click();
+  await page.getByRole("button", { name: "下一个词句" }).click();
+  await page.getByRole("button", { name: "下一个词句" }).click();
+  await page.getByRole("button", { name: "开始回忆" }).click();
+  for (const [i, answer] of ["HELLO!", "wrong", "good morning"].entries()) {
+    await page.getByLabel("你的答案").fill(answer);
+    await page.getByRole("button", { name: "检查答案" }).click();
+    await page.getByRole("button", { name: i === 2 ? "查看结果" : "下一题" }).click();
+  }
+  await expect(page.getByText("答对 2 / 3 题")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("link", { name: "返回学习首页", exact: true }).click();
+  await expect(page.getByText("答对 2 / 3 题")).toBeVisible();
+  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  await expect(page.getByRole("status")).toHaveText("学习记录已保存");
+  await page.getByRole("button", { name: "只练错题" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "开始回忆" }).click();
+  await page.getByLabel("你的答案").fill("thanks");
+  await page.getByRole("button", { name: "检查答案" }).click();
+  await page.getByRole("button", { name: "查看结果" }).click();
+  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  await page.reload();
+  await expect(page.getByText(/日常问候 · 2\/3 题/)).toBeVisible();
+  await expect(page.getByText(/日常问候 · 1\/1 题/)).toBeVisible();
+  await page.getByRole("combobox", { name: "课程", exact: true }).selectOption("1");
+  await page.getByRole("button", { name: "复习这次错题（1）", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Thank you", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "开始回忆" }).click();
+  await page.getByLabel("你的答案").fill("thanks");
+  await page.getByRole("button", { name: "检查答案" }).click();
+  await page.getByRole("button", { name: "查看结果" }).click();
+  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  const records = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("focuslab.language-learning.v1")!).records,
+  );
+  expect(records).toHaveLength(3);
+  expect(
+    records[0].attempts.filter((attempt: { correct: boolean }) => !attempt.correct),
+  ).toHaveLength(1);
+  expect(records[2].lessonId).toBe("greetings");
+  expect(records[2].attempts).toHaveLength(1);
+  await page.getByRole("button", { name: "返回课程" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/language-learning-mobile.png", fullPage: true });
+});
+
+test("course search and ending a session preserve the saved library", async ({ page }) => {
+  await page.request.put("/api/mock-session", { data: { role: "child" } });
+  await page.goto("/child/modules/language-learning");
+  const search = page.getByRole("searchbox", { name: "搜索课程或词句" });
+  await search.fill("water");
+  await expect(page.getByText("找到 1 个课程。当前选择不会自动改变。")).toBeVisible();
+  await page.getByRole("combobox", { name: "课程", exact: true }).selectOption("1");
+  await search.fill("无匹配词句");
+  await expect(page.getByText("找到 0 个课程。当前选择不会自动改变。")).toBeVisible();
+  await search.fill("");
+  await page.getByRole("button", { name: "开始学习", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Book", exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "结束本轮练习" }).click();
+  await expect(page.getByRole("heading", { name: "Book", exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "结束本轮练习" }).click();
+  await expect(page.getByRole("heading", { name: "选择课程" })).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("focuslab.language-learning.v1")),
+  ).toBeNull();
+});
+
+test("missing historical course keeps records but disables wrong-item review", async ({ page }) => {
+  await page.request.put("/api/mock-session", { data: { role: "child" } });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "focuslab.language-learning.v1",
+      JSON.stringify({
+        schemaVersion: 1,
+        records: [
+          {
+            id: "ca16b36a-5320-443d-a0a0-c655020a5639",
+            lessonId: "ai-4f91a3bb-e4c4-44e9-8f96-88ca42b357de",
+            lessonTitle: "已删除课程",
+            completedAt: new Date().toISOString(),
+            seconds: 10,
+            attempts: [{ itemIndex: 0, answer: "wrong", correct: false }],
+          },
+        ],
+      }),
+    ),
+  );
+  await page.goto("/child/modules/language-learning");
+  await expect(page.getByRole("button", { name: "复习这次错题（1）", exact: true })).toBeDisabled();
+  await expect(page.getByText("原课程已删除或内容不匹配，历史成绩仍保留。")).toBeVisible();
+  await expect(page.getByText(/已删除课程 · 0\/1 题/)).toBeVisible();
+});
+
+test("language session stops when the guardian time limit is reached", async ({ page }) => {
+  await page.request.put("/api/mock-session", { data: { role: "child" } });
+  await page.clock.install();
+  await page.goto("/child/modules/language-learning");
+  await page.getByRole("button", { name: "开始学习", exact: true }).click();
+  await page.clock.fastForward(61 * 60 * 1000);
+  await expect(page.getByRole("alert").filter({ hasText: "已达到训练时限" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "下一个词句" })).toBeDisabled();
+});
+
+test("corrupted language history is retained and blocks new writes", async ({ page }) => {
+  await page.request.put("/api/mock-session", { data: { role: "child" } });
+  await page.addInitScript(() => localStorage.setItem("focuslab.language-learning.v1", "{broken"));
+  await page.goto("/child/modules/language-learning");
+  await expect(page.getByRole("alert").filter({ hasText: "原数据未修改" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "开始学习", exact: true })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem("focuslab.language-learning.v1"))).toBe(
+    "{broken",
+  );
+});
