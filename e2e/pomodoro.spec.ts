@@ -6,6 +6,7 @@ test("custom durations sync across tabs and completion is counted once", async (
 }) => {
   await page.goto("/child");
   await page.getByRole("button", { name: "番茄钟", exact: true }).click();
+  await page.getByText("自定义时长", { exact: true }).click();
   await page.getByLabel("专注时长", { exact: true }).fill("10");
   await page.getByLabel("短休息时长", { exact: true }).fill("2");
   await page.getByLabel("长休息时长", { exact: true }).fill("8");
@@ -65,7 +66,7 @@ test("pomodoro pauses, hides and restores across reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "暂停番茄钟" })).toBeVisible();
   await page.getByRole("button", { name: "暂停番茄钟" }).click();
   const remaining = await page.getByLabel("番茄钟剩余时间").textContent();
-  await page.getByRole("button", { name: "隐藏浮窗" }).click();
+  await page.getByRole("button", { name: "收起" }).click();
   await page.reload();
   await page.getByRole("button", { name: "番茄钟", exact: true }).click();
   await expect(page.getByRole("button", { name: "继续番茄钟" })).toBeVisible();

@@ -5,27 +5,124 @@
   z-index: 40;
 }
 .pomodoro-panel {
-  width: min(340px, calc(100vw - 24px));
+  display: grid;
+  gap: var(--space-3);
+  width: min(320px, calc(100vw - 24px));
   max-height: calc(100dvh - 40px);
   overflow: auto;
   border: 1px solid #60654d;
   border-radius: 16px;
-  padding: 16px;
+  padding: var(--space-4);
   background: #151810;
   color: #f5f5ef;
   box-shadow: 0 8px 32px #0008;
 }
-.pomodoro-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .pomodoro-panel p {
+  margin: 0;
   font-size: 0.875rem;
+}
+.pomodoro-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.pomodoro-panel__header > div {
+  display: grid;
+  gap: 2px;
+}
+.pomodoro-panel__header .button {
+  min-height: 2.25rem;
+}
+.pomodoro-panel__phase,
+.pomodoro-panel__hint {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
 }
 .pomodoro-clock {
   display: block;
-  font-size: 2.5rem;
+  text-align: center;
+  font-size: 3rem;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+}
+.pomodoro-panel__notice {
+  text-align: center;
+  color: var(--color-primary);
+}
+.pomodoro-panel__error {
+  color: var(--color-danger);
+}
+.pomodoro-panel__actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-2);
+}
+.pomodoro-panel__topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.pomodoro-panel__topic a {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+}
+.pomodoro-panel__topic-form {
+  display: grid;
+  gap: var(--space-1);
+}
+.pomodoro-panel__topic-form label {
+  font-size: var(--font-size-xs);
+  color: var(--color-ink-muted);
+}
+.pomodoro-panel__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.pomodoro-panel__row .input {
+  flex: 1;
+  min-width: 0;
+}
+.pomodoro-panel__settings {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+}
+.pomodoro-panel__settings summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+}
+.pomodoro-panel__settings form {
+  margin-top: var(--space-2);
+}
+.pomodoro-panel__settings fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.pomodoro-panel__settings legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.pomodoro-panel__durations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.pomodoro-panel__durations label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-ink-muted);
+}
+.pomodoro-panel__durations .input {
+  width: 100%;
+  text-align: center;
+}
+.pomodoro-panel__settings fieldset .button {
+  justify-self: start;
 }
