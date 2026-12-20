@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { HeroTrainingCard } from "@/components/training";
-import { EmptyState, LoadingState, ProgressBar, StatCard } from "@/components/ui";
+import { Button, EmptyState, LoadingState, ProgressBar, StatCard } from "@/components/ui";
+import { errorMessage as readableError } from "@/lib/error-message";
 import type { ModuleRepository, ModuleRepositorySnapshot } from "@/module-system";
 import { createBrowserModuleRepository, loadChildAccessSnapshot } from "@/services";
 
@@ -19,7 +20,7 @@ export interface ChildHomeProps {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "发生未知错误";
+  return readableError(error, "发生未知错误");
 }
 
 export function ChildHome({ audience: audienceInput, repository }: ChildHomeProps) {
@@ -27,6 +28,7 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
   const [snapshot, setSnapshot] = useState<ModuleRepositorySnapshot | null>(null);
   const [audience, setAudience] = useState<ChildAudience | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +70,7 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
       window.removeEventListener("storage", handleStorage);
       if (repositoryRef.current === activeRepository) repositoryRef.current = null;
     };
-  }, [audienceInput, repository]);
+  }, [audienceInput, loadAttempt, repository]);
 
   const modules = useMemo(
     () => (snapshot && audience ? selectChildHomeModules(snapshot.modules, audience) : []),
@@ -115,7 +117,16 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
               <LoadingState label="正在准备训练入口" />
             ) : error ? (
               <div className="child-home__alert" role="alert">
-                {error}
+                <p>{error}</p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setError(null);
+                    setLoadAttempt((attempt) => attempt + 1);
+                  }}
+                >
+                  重新加载
+                </Button>
               </div>
             ) : modules.length === 0 ? (
               <EmptyState

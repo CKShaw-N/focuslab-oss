@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { NumberCodeRepository, NumberCodeRepositorySnapshot } from "@/modules/number-memory";
 import { createBrowserNumberCodeRepository } from "@/services";
+import { errorMessage } from "@/lib/error-message";
 
 export interface NumberCodeActions {
   saveOverride(input: unknown): Promise<boolean>;
@@ -44,7 +45,7 @@ export function useNumberCodes(repository?: NumberCodeRepository): NumberCodeSta
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载数字编码");
+          setError(errorMessage(loadError, "无法加载数字编码"));
         }
       })
       .finally(() => {
@@ -68,7 +69,7 @@ export function useNumberCodes(repository?: NumberCodeRepository): NumberCodeSta
         setSnapshot(await operation(activeRepository));
         return true;
       } catch (operationError: unknown) {
-        setError(operationError instanceof Error ? operationError.message : "数字编码操作失败");
+        setError(errorMessage(operationError, "数字编码操作失败"));
         return false;
       } finally {
         setBusy(false);
@@ -89,7 +90,7 @@ export function useNumberCodes(repository?: NumberCodeRepository): NumberCodeSta
       try {
         return await activeRepository.exportJson();
       } catch (exportError: unknown) {
-        setError(exportError instanceof Error ? exportError.message : "无法导出数字编码");
+        setError(errorMessage(exportError, "无法导出数字编码"));
         return null;
       }
     },

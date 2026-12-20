@@ -67,7 +67,7 @@ describe("FlashcardsApp", () => {
       await screen.findByRole("heading", { name: "今天暂时没有待复习卡片" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "学习记录" }));
-    expect(await screen.findByText(/掌握 · 4320 分钟/)).toBeInTheDocument();
+    expect(await screen.findByText(/掌握 · 3 天/)).toBeInTheDocument();
   });
 
   it("requires confirmation before soft-deleting a card", async () => {

@@ -29,11 +29,30 @@ describe("language learning", () => {
     expect(answerMatches("", ["hello"])).toBe(false);
     expect(answerMatches("help", ["hello"])).toBe(false);
   });
+  it("accepts trailing commas and the curly apostrophes tablet keyboards type", () => {
+    expect(answerMatches("Hi,", ["hello", "hi"])).toBe(true);
+    expect(answerMatches("Good morning，", ["good morning"])).toBe(true);
+    expect(answerMatches("I\u2019m fine.", ["I'm fine"])).toBe(true);
+    expect(answerMatches("Im fine", ["I'm fine"])).toBe(false);
+    expect(answerMatches(",", ["hello"])).toBe(false);
+  });
   it("persists and deduplicates the same result", () => {
     const storage = store();
     saveLanguageRecord(storage, record);
     saveLanguageRecord(storage, record);
     expect(loadLanguageHistory(storage).records).toEqual([record]);
+  });
+  it("keeps the newest 1000 records instead of failing once the history is full", () => {
+    const storage = store();
+    const full = Array.from({ length: 1000 }, (_, index) => ({
+      ...record,
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    }));
+    storage.setItem(LANGUAGE_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, records: full }));
+    const next = saveLanguageRecord(storage, record);
+    expect(next.records).toHaveLength(1000);
+    expect(next.records.at(-1)).toEqual(record);
+    expect(next.records[0]?.id).toBe(full[1]?.id);
   });
   it("refuses corrupted data without overwriting it", () => {
     const storage = store();

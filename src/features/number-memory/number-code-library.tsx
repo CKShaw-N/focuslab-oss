@@ -14,12 +14,18 @@ import type { NumberCodeActions } from "./use-number-codes";
 export interface NumberCodeLibraryProps {
   readonly actions: NumberCodeActions;
   readonly busy: boolean;
+  readonly error?: string | null;
   readonly snapshot: NumberCodeRepositorySnapshot;
 }
 
 type RestoreTarget = "selected" | "all" | null;
 
-export function NumberCodeLibrary({ actions, busy, snapshot }: NumberCodeLibraryProps) {
+export function NumberCodeLibrary({
+  actions,
+  busy,
+  error = null,
+  snapshot,
+}: NumberCodeLibraryProps) {
   const [selectedNumber, setSelectedNumber] = useState(0);
   const [editing, setEditing] = useState(false);
   const [restoreTarget, setRestoreTarget] = useState<RestoreTarget>(null);
@@ -161,6 +167,7 @@ export function NumberCodeLibrary({ actions, busy, snapshot }: NumberCodeLibrary
           actions={actions}
           busy={busy}
           code={selectedCode}
+          error={error}
           onClose={() => setEditing(false)}
         />
       ) : null}
@@ -168,8 +175,8 @@ export function NumberCodeLibrary({ actions, busy, snapshot }: NumberCodeLibrary
         confirmLabel={restoreTarget === "all" ? "恢复全部" : "恢复默认"}
         description={
           restoreTarget === "all"
-            ? `将移除 ${snapshot.overrides.length} 条用户自定义覆盖，系统编码不会被删除。`
-            : `${formatNumberCode(selectedCode.number)} 将恢复为系统默认编码。`
+            ? `将移除 ${snapshot.overrides.length} 条用户自定义文字覆盖，系统编码不会被删除。已上传的本地图片会保留。`
+            : `${formatNumberCode(selectedCode.number)} 的文字编码将恢复为系统默认。已上传的本地图片会保留，可在下方单独移除。`
         }
         isOpen={restoreTarget !== null}
         title={restoreTarget === "all" ? "恢复全部默认编码？" : "恢复这条默认编码？"}

@@ -48,7 +48,9 @@ describe("ChildHome repository integration", () => {
 
     await screen.findByRole("link", { name: "开始舒尔特方格" });
     expect(
-      screen.getAllByRole("link", { name: /^开始|（开发中）$/ }).map((link) => link.getAttribute("href")),
+      screen
+        .getAllByRole("link", { name: /^开始|（开发中）$/ })
+        .map((link) => link.getAttribute("href")),
     ).toEqual([
       "/child/modules/schulte-grid",
       "/child/modules/flashcards",

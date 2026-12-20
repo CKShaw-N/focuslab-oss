@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { PixelModuleArt } from "@/components/training/pixel-module-art";
 import {
@@ -9,16 +9,27 @@ import {
   lessons,
   loadLanguageHistory,
   saveLanguageRecord,
+  shuffleRecallOrder,
   type LanguageRecord,
 } from "@/modules/language-learning/learning";
 import { useChildTrainingPermission } from "@/features/child-home/child-training-permission-context";
 import { evaluateTrainingAccess } from "@/permissions";
 import { loadCustomLessons, type CustomLesson } from "@/modules/language-learning/custom-lessons";
+import {
+  MOVIE_LESSON_ID,
+  MOVIE_LESSON_TITLE,
+  MOVIE_ROUND_SIZE,
+  movieClips,
+  pickRound,
+} from "@/modules/language-learning/movie-clips";
+import { SpeakButton } from "./speak-button";
+import { MovieListening, type ListeningMode } from "./movie-listening";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export function LanguageLearningApp() {
   const policy = useChildTrainingPermission();
   const [lessonIndex, setLessonIndex] = useState(0);
-  const [stage, setStage] = useState<"library" | "study" | "quiz" | "results">("library");
+  const [stage, setStage] = useState<"library" | "study" | "quiz" | "movie" | "results">("library");
   const [queue, setQueue] = useState<number[]>([0, 1, 2]);
   const [position, setPosition] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -34,11 +45,14 @@ export function LanguageLearningApp() {
   const [customLessons, setCustomLessons] = useState<CustomLesson[]>([]);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
+  const [movieMode, setMovieMode] = useState<ListeningMode>("choose");
+  // Set while a film-clip round (or its results) is on screen; null for word lessons.
+  const [movieRound, setMovieRound] = useState<{ indexes: number[]; round: number } | null>(null);
   const allLessons = [...lessons, ...customLessons];
   const lesson = allLessons[lessonIndex] ?? lessons[0];
   const itemIndex = queue[position] ?? 0;
   const item = lesson.items[itemIndex] ?? lessons[0].items[0];
-  const active = stage === "study" || stage === "quiz";
+  const active = stage === "study" || stage === "quiz" || stage === "movie";
   const seconds = startedAt ? Math.max(0, Math.floor((tick - startedAt) / 1000)) : 0;
   const matchingLessons = allLessons
     .map((entry, index) => ({ entry, index }))
@@ -48,6 +62,14 @@ export function LanguageLearningApp() {
         .includes(search.trim().toLowerCase()),
     );
   const unsaved = active || (stage === "results" && !saved);
+  const answerRef = useRef<HTMLInputElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // Keep the keyboard flowing: type an answer, press Enter to check, Enter again for the next one.
+  useEffect(() => {
+    if (stage !== "quiz") return;
+    if (feedback === null) answerRef.current?.focus();
+    else nextRef.current?.focus();
+  }, [stage, position, feedback]);
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -110,6 +132,7 @@ export function LanguageLearningApp() {
       setError("当前不在允许训练时间内，或今日时长已用完。");
       return;
     }
+    setMovieRound(null);
     setLessonIndex(targetLessonIndex);
     setQueue(indices);
     setPosition(0);
@@ -123,12 +146,62 @@ export function LanguageLearningApp() {
     setStage("study");
     setError("");
     setNotice("");
+    reportTrainingEvent({ moduleId: "language-learning", type: "round-start" });
+  }
+  function startMovie(indexes: number[] = pickRound()) {
+    if (!accessAllowed(Date.now())) {
+      setError("当前不在允许训练时间内，或今日时长已用完。");
+      return;
+    }
+    setMovieRound({ indexes, round: Date.now() });
+    setAttempts([]);
+    setResult(null);
+    setSaved(false);
+    setStartedAt(Date.now());
+    setTick(Date.now());
+    setStage("movie");
+    setError("");
+    setNotice("");
+  }
+  // Called from the clip player's buttons; `tick` and `blocked` are at most a second old.
+  function finishMovie(movieAttempts: LanguageRecord["attempts"]) {
+    if (blocked || movieAttempts.length === 0) return;
+    const finished: LanguageRecord = {
+      id: crypto.randomUUID(),
+      lessonId: MOVIE_LESSON_ID,
+      lessonTitle: MOVIE_LESSON_TITLE,
+      completedAt: new Date(Math.max(tick, startedAt)).toISOString(),
+      seconds: Math.min(86400, seconds),
+      attempts: movieAttempts,
+    };
+    setAttempts(movieAttempts);
+    setResult(finished);
+    setStage("results");
+    save(finished);
+  }
+  function quitRound() {
+    if (!window.confirm("结束本轮练习并返回课程？未完成的练习不会保存为成绩。")) return;
+    setStage("library");
+    setAttempts([]);
+    setResult(null);
+    setAnswer("");
+    setFeedback(null);
+    setError("");
+    setNotice("已结束本轮练习，已有成绩保留。");
   }
   function submit() {
     if (feedback !== null || !answer.trim() || !accessAllowed(Date.now())) return;
     const correct = answerMatches(answer, item.answers);
     setAttempts([...attempts, { itemIndex, answer: answer.trim(), correct }]);
     setFeedback(correct);
+    // Feedback stays until the child taps next, so a short card here interrupts nothing.
+    // The last answer of a lesson is followed by its round end instead.
+    reportTrainingEvent({
+      moduleId: "language-learning",
+      type: "answer",
+      correct,
+      waitsForChild: position + 1 < queue.length,
+    });
   }
   function next() {
     if (feedback === null || !accessAllowed(Date.now())) return;
@@ -137,25 +210,32 @@ export function LanguageLearningApp() {
       setAnswer("");
       setFeedback(null);
     } else {
-      setResult({
+      const finished: LanguageRecord = {
         id: crypto.randomUUID(),
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         completedAt: new Date().toISOString(),
         seconds: Math.min(86400, Math.max(0, Math.floor((Date.now() - startedAt) / 1000))),
         attempts,
-      });
+      };
+      setResult(finished);
       setStage("results");
+      reportTrainingEvent({ moduleId: "language-learning", type: "round-end" });
+      // Save straight away so a child can never lose a finished round by forgetting a button.
+      save(finished);
     }
   }
-  function save() {
-    if (!result) return;
+  function save(record: LanguageRecord | null = result) {
+    if (!record) return;
     try {
-      setHistory(saveLanguageRecord(localStorage, result).records);
+      setHistory(saveLanguageRecord(localStorage, record).records);
       setSaved(true);
       setError("");
     } catch {
-      setError("保存失败，当前结果仍在页面中。请重试，或复制下方结果备份；不要清除浏览器数据。");
+      setSaved(false);
+      setError(
+        "自动保存失败，本轮结果仍在页面中。请点“重试保存”，或复制下方结果备份；不要清除浏览器数据。",
+      );
     }
   }
   const wrong = attempts.filter((entry) => !entry.correct).map((entry) => entry.itemIndex);
@@ -166,7 +246,7 @@ export function LanguageLearningApp() {
         <div>
           <p>英语入门 · 本地学习</p>
           <h1 id="language-title">语言学习</h1>
-          <p>先学词句，再回忆作答；大小写和句末标点不影响评分。</p>
+          <p>先学词句，再按打乱的顺序回忆作答；大小写和句末标点不影响评分。</p>
         </div>
         <Link
           href="/child"
@@ -179,9 +259,10 @@ export function LanguageLearningApp() {
         </Link>
       </header>
       <p className="language-notice">
-        记录仅保存在此浏览器，不会云同步。包含两组英语入门内容及监护人从 AI
-        聊天创建的课程。暂不含语音评分；刷新会丢失未保存的练习。自定义课程按参考答案匹配，不是 AI
-        语义评分。
+        记录仅保存在此浏览器，不会云同步。包含 10
+        组英语入门课程（问候、颜色、数字、动物、家人、食物等）、开放版权电影片段听力，及监护人从 AI
+        聊天创建的课程。“听发音”使用设备自带的朗读功能，声音因设备而异；暂不含语音评分。刷新会丢失未完成的练习。自定义课程按参考答案匹配，不是
+        AI 语义评分。
       </p>
       {error && <p role="alert">{error}</p>}
       {blocked && (
@@ -225,7 +306,52 @@ export function LanguageLearningApp() {
           <PixelModuleArt moduleId="language-learning" className="language-art" />
         </div>
       )}
-      {active && (
+      {stage === "library" && (
+        <section className="language-panel" aria-labelledby="movie-listening-title">
+          <h2 id="movie-listening-title">电影片段听力</h2>
+          <p>
+            听开放版权电影里的一句英文台词，再选出或写出听到的话。共 {movieClips.length}{" "}
+            段，每轮随机 {MOVIE_ROUND_SIZE}{" "}
+            段。片段只取自允许商用和剪辑的开放电影，每段都标明出处；播放需要联网。
+          </p>
+          <fieldset className="movie-mode">
+            <legend>作答方式</legend>
+            <label>
+              <input
+                type="radio"
+                name="movie-mode"
+                checked={movieMode === "choose"}
+                onChange={() => setMovieMode("choose")}
+              />
+              选一选（三选一）
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="movie-mode"
+                checked={movieMode === "type"}
+                onChange={() => setMovieMode("type")}
+              />
+              写一写（自己输入）
+            </label>
+          </fieldset>
+          <Button disabled={!ready} onClick={() => startMovie()}>
+            开始听力练习
+          </Button>
+        </section>
+      )}
+      {stage === "movie" && movieRound && (
+        <MovieListening
+          key={movieRound.round}
+          indexes={movieRound.indexes}
+          mode={movieMode}
+          seconds={seconds}
+          blocked={blocked}
+          onFinish={finishMovie}
+          onQuit={quitRound}
+        />
+      )}
+      {(stage === "study" || stage === "quiz") && (
         <div className="language-panel">
           <p>
             {lesson.title} · {position + 1} / {queue.length} · {seconds} 秒
@@ -235,12 +361,17 @@ export function LanguageLearningApp() {
               <h2 lang="en">{item.expression}</h2>
               <p>{item.meaning}</p>
               <p lang="en">{item.example}</p>
+              <div className="inline-actions">
+                <SpeakButton text={item.expression} label="听发音" />
+                <SpeakButton text={item.example} label="听例句" rate={0.8} />
+              </div>
               <Button
                 disabled={blocked}
                 onClick={() => {
                   if (!accessAllowed(Date.now())) return;
                   if (position + 1 < queue.length) setPosition(position + 1);
                   else {
+                    setQueue(shuffleRecallOrder(queue));
                     setPosition(0);
                     setStage("quiz");
                   }
@@ -261,6 +392,7 @@ export function LanguageLearningApp() {
                 <label>
                   你的答案
                   <input
+                    ref={answerRef}
                     autoComplete="off"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -280,27 +412,16 @@ export function LanguageLearningApp() {
                   <p>
                     参考答案：<span>{item.answers.join(" / ")}</span>
                   </p>
+                  <SpeakButton text={item.expression} label="听正确读法" />
                   <p>按内置答案匹配，其他自然表达可能未被收录。</p>
-                  <Button disabled={blocked} onClick={next}>
+                  <Button ref={nextRef} disabled={blocked} onClick={next}>
                     {position + 1 < queue.length ? "下一题" : "查看结果"}
                   </Button>
                 </div>
               )}
             </>
           )}
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (!window.confirm("结束本轮练习并返回课程？未完成的练习不会保存为成绩。")) return;
-              setStage("library");
-              setAttempts([]);
-              setResult(null);
-              setAnswer("");
-              setFeedback(null);
-              setError("");
-              setNotice("已结束本轮练习，已有成绩保留。");
-            }}
-          >
+          <Button variant="ghost" onClick={quitRound}>
             结束本轮练习
           </Button>
         </div>
@@ -313,25 +434,29 @@ export function LanguageLearningApp() {
           </p>
           <ul>
             {attempts.map((entry) => (
-              <li key={entry.itemIndex}>
-                {lesson.items[entry.itemIndex]?.expression}：{entry.correct ? "正确" : "待巩固"}
+              <li key={entry.itemIndex} lang={movieRound ? "en" : undefined}>
+                {movieRound
+                  ? movieClips[entry.itemIndex]?.transcript
+                  : lesson.items[entry.itemIndex]?.expression}
+                ：{entry.correct ? "正确" : "待巩固"}
               </li>
             ))}
           </ul>
           <div className="inline-actions">
-            <Button disabled={saved} onClick={save}>
-              {saved ? "已保存" : "保存学习记录 / 重试"}
-            </Button>
+            {!saved && <Button onClick={() => save()}>重试保存</Button>}
             <Button disabled={!saved} onClick={() => setStage("library")}>
               返回课程
             </Button>
             {wrong.length > 0 && (
-              <Button disabled={!saved} onClick={() => start(wrong)}>
+              <Button
+                disabled={!saved}
+                onClick={() => (movieRound ? startMovie(wrong) : start(wrong))}
+              >
                 只练错题
               </Button>
             )}
           </div>
-          <p role="status">{saved ? "学习记录已保存" : "请保存本轮结果后再开始下一轮。"}</p>
+          <p role="status">{saved ? "学习记录已自动保存" : "本轮结果还没保存，请先重试保存。"}</p>
           <details>
             <summary>复制本轮结果备份</summary>
             <textarea aria-label="本轮结果 JSON" readOnly value={JSON.stringify(result, null, 2)} />
@@ -349,6 +474,7 @@ export function LanguageLearningApp() {
                 .map((entry) => {
                   const targetIndex = allLessons.findIndex((l) => l.id === entry.lessonId);
                   const target = allLessons[targetIndex];
+                  const isMovie = entry.lessonId === MOVIE_LESSON_ID;
                   const missed = [
                     ...new Set(
                       entry.attempts
@@ -356,8 +482,9 @@ export function LanguageLearningApp() {
                         .map((attempt) => attempt.itemIndex),
                     ),
                   ];
-                  const available =
-                    !!target && missed.every((index) => index < target.items.length);
+                  const available = isMovie
+                    ? missed.every((index) => index < movieClips.length)
+                    : !!target && missed.every((index) => index < target.items.length);
                   return (
                     <li key={entry.id}>
                       {entry.lessonTitle ??
@@ -370,7 +497,9 @@ export function LanguageLearningApp() {
                           <Button
                             variant="secondary"
                             disabled={!ready || !available}
-                            onClick={() => start(missed, targetIndex)}
+                            onClick={() =>
+                              isMovie ? startMovie(missed) : start(missed, targetIndex)
+                            }
                           >
                             复习这次错题（{missed.length}）
                           </Button>

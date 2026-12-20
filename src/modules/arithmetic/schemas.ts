@@ -20,10 +20,26 @@ export const arithmeticDifficultySchema = z
 export const arithmeticSettingsSchema = z
   .object({
     operation: arithmeticOperationSchema,
-    minOperand: z.number().int().min(0).max(9_999),
-    maxOperand: z.number().int().min(1).max(10_000),
-    questionCount: z.number().int().min(1).max(100),
-    timeLimitSeconds: z.number().int().min(0).max(1_800),
+    minOperand: z
+      .number("最小数值请填写数字")
+      .int("最小数值请填写整数")
+      .min(0, "最小数值不能小于 0")
+      .max(9_999, "最小数值不能超过 9999"),
+    maxOperand: z
+      .number("最大数值请填写数字")
+      .int("最大数值请填写整数")
+      .min(1, "最大数值至少为 1")
+      .max(10_000, "最大数值不能超过 10000"),
+    questionCount: z
+      .number("题目数量请填写数字")
+      .int("题目数量请填写整数")
+      .min(1, "题目数量至少为 1")
+      .max(100, "题目数量最多 100 题"),
+    timeLimitSeconds: z
+      .number("训练时间请填写数字")
+      .int("训练时间请填写整数秒数")
+      .min(0, "训练时间不能为负数")
+      .max(1_800, "训练时间最多 1800 秒"),
     allowNegativeResults: z.boolean(),
     allowRemainders: z.boolean(),
     repeatWrongAnswers: z.boolean(),

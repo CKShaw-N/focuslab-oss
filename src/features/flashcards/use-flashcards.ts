@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { FlashcardRepository, FlashcardRepositorySnapshot } from "@/modules/flashcards";
 import { createBrowserFlashcardRepository } from "@/services";
+import { errorMessage } from "@/lib/error-message";
 
 export interface FlashcardActions {
   createDeck(input: unknown): Promise<boolean>;
@@ -49,7 +50,7 @@ export function useFlashcards(repository?: FlashcardRepository): FlashcardState 
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载记忆卡片");
+          setError(errorMessage(loadError, "无法加载记忆卡片"));
         }
       })
       .finally(() => {
@@ -73,7 +74,7 @@ export function useFlashcards(repository?: FlashcardRepository): FlashcardState 
         setSnapshot(await operation(activeRepository));
         return true;
       } catch (operationError: unknown) {
-        setError(operationError instanceof Error ? operationError.message : "记忆卡片操作失败");
+        setError(errorMessage(operationError, "记忆卡片操作失败"));
         return false;
       } finally {
         setBusy(false);
@@ -99,7 +100,7 @@ export function useFlashcards(repository?: FlashcardRepository): FlashcardState 
       try {
         return await activeRepository.exportJson();
       } catch (exportError: unknown) {
-        setError(exportError instanceof Error ? exportError.message : "无法导出记忆卡片");
+        setError(errorMessage(exportError, "无法导出记忆卡片"));
         return null;
       }
     },

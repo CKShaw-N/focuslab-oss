@@ -80,3 +80,120 @@
 .palace-app small {
   color: var(--color-ink-muted);
 }
+.palace-scene {
+  margin: 1rem 0;
+}
+.palace-scene-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+}
+.palace-scene[data-mode="edit"] .palace-scene-frame {
+  cursor: crosshair;
+}
+.palace-scene-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.palace-scene[data-mode="recall"] .palace-scene-frame img {
+  filter: saturate(0.85) brightness(0.9);
+}
+.palace-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 3px solid #11170d;
+  border-radius: 999px;
+  background: rgba(196, 255, 0, 0.75);
+  color: #11170d;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+button.palace-marker {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.palace-scene:not([data-mode="edit"]) .palace-marker:not([data-active]) {
+  opacity: 0.45;
+}
+.palace-marker[data-active] {
+  background: #c4ff00;
+  border-color: #fff;
+  outline: 3px solid #11170d;
+  animation: palace-pulse 1.6s ease-in-out infinite;
+}
+@keyframes palace-pulse {
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(196, 255, 0, 0.35),
+      0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palace-marker[data-active] {
+    animation: none;
+  }
+}
+.palace-scene figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+.palace-scene figcaption a {
+  color: inherit;
+}
+.palace-anchor-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.palace-tutorial-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.palace-tutorial-head h2 {
+  margin: 0;
+}
+.palace-tutorial-steps {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+.palace-tutorial-steps button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.palace-tutorial-steps button[aria-current="step"] {
+  border-color: #c4ff00;
+  background: #c4ff00;
+  color: #11170d;
+}
+.palace-tutorial-examples {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1rem;
+}

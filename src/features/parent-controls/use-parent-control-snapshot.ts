@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { createBrowserParentControlRepository, type ParentControlRepository } from "@/services";
 import type { ParentControlSnapshot } from "@/permissions";
+import { errorMessage } from "@/lib/error-message";
 
 export interface ParentControlSnapshotState {
   readonly busy: boolean;
@@ -34,7 +35,7 @@ export function useParentControlSnapshot(
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载家长控制设置");
+          setError(errorMessage(loadError, "无法加载家长控制设置"));
         }
       })
       .finally(() => {
@@ -56,7 +57,7 @@ export function useParentControlSnapshot(
       setSnapshot(saved);
       return saved;
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : "无法保存家长控制设置");
+      setError(errorMessage(saveError, "无法保存家长控制设置"));
       return null;
     } finally {
       setBusy(false);

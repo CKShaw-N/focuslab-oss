@@ -42,17 +42,21 @@ test("edited AI course preserves original reply and becomes a playable four-item
   await expect(copy.getByRole("button", { name: "创建语言课程", exact: true })).toBeDisabled();
   await page.request.put("/api/mock-session", { data: { role: "child" } });
   await page.goto("/child/modules/language-learning");
-  await page.getByRole("combobox", { name: "课程", exact: true }).selectOption({ label: "我的四词课程 · 4 个词句" });
+  await page
+    .getByRole("combobox", { name: "课程", exact: true })
+    .selectOption({ label: "我的四词课程 · 4 个词句" });
   await page.getByRole("button", { name: "开始学习", exact: true }).click();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "下一个词句" }).click();
   await page.getByRole("button", { name: "开始回忆" }).click();
   for (let i = 1; i <= 4; i++) {
-    await page.getByLabel("你的答案").fill(`yes ${i}`);
+    // Recall is shuffled; each question says which answer it wants.
+    const prompt = (await page.locator(".language-panel h2").textContent())!;
+    await page.getByLabel("你的答案").fill(prompt.replace("输入 ", "").trim());
     await page.getByRole("button", { name: "检查答案" }).click();
     await page.getByRole("button", { name: i === 4 ? "查看结果" : "下一题" }).click();
   }
   await expect(page.getByText("答对 4 / 4 题")).toBeVisible();
-  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   await page.reload();
   await expect(page.getByText(/我的四词课程 · 4\/4 题/)).toBeVisible();
 });

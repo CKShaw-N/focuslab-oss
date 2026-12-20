@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type {
-  ArithmeticRepository,
-  ArithmeticRepositorySnapshot,
-} from "@/modules/arithmetic";
+import type { ArithmeticRepository, ArithmeticRepositorySnapshot } from "@/modules/arithmetic";
 import { createBrowserArithmeticRepository } from "@/services";
+import { errorMessage } from "@/lib/error-message";
 
 export interface ArithmeticRepositoryActions {
   saveSettings(input: unknown): Promise<boolean>;
@@ -46,7 +44,7 @@ export function useArithmeticRepository(
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载口算训练数据");
+          setError(errorMessage(loadError, "无法加载口算训练数据"));
         }
       })
       .finally(() => {
@@ -60,9 +58,7 @@ export function useArithmeticRepository(
 
   const mutate = useCallback(
     async (
-      operation: (
-        activeRepository: ArithmeticRepository,
-      ) => Promise<ArithmeticRepositorySnapshot>,
+      operation: (activeRepository: ArithmeticRepository) => Promise<ArithmeticRepositorySnapshot>,
     ) => {
       const activeRepository = repositoryRef.current;
       if (!activeRepository) return false;
@@ -72,7 +68,7 @@ export function useArithmeticRepository(
         setSnapshot(await operation(activeRepository));
         return true;
       } catch (operationError: unknown) {
-        setError(operationError instanceof Error ? operationError.message : "口算记录保存失败");
+        setError(errorMessage(operationError, "口算记录保存失败"));
         return false;
       } finally {
         setBusy(false);

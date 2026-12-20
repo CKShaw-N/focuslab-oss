@@ -39,6 +39,8 @@ import { SchulteDataBackup } from "./schulte-data-backup";
 import { isArithmeticMode } from "@/modules/schulte-grid/modes/arithmetic";
 import { SchulteGridResults } from "./schulte-grid-results";
 import { useSchulteGridLayout } from "./use-schulte-grid-layout";
+import { errorMessage } from "@/lib/error-message";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export interface SchulteGridTrainerProps {
   readonly repository?: SchulteRepository;
@@ -94,6 +96,9 @@ export function SchulteGridTrainer({
   const [error, setError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [usedTodayMinutes, setUsedTodayMinutes] = useState(0);
+  const [showDataBackup, setShowDataBackup] = useState(false);
+  // A round started in fullscreen stays in place: moving it into a portal would end fullscreen.
+  const [focusInPlace, setFocusInPlace] = useState(false);
 
   const newSession = useCallback(
     (size: SchulteGridSize, mode: SchulteTrainingMode) => {
@@ -137,10 +142,12 @@ export function SchulteGridTrainer({
         setError(
           snapshot.recoveredFromInvalidStorage ? "检测到无效训练配置，已恢复安全默认值。" : null,
         );
+        setShowDataBackup(snapshot.recoveredFromInvalidStorage);
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载舒尔特训练配置");
+          setError(errorMessage(loadError, "无法加载舒尔特训练配置"));
+          setShowDataBackup(true);
         }
       });
 
@@ -156,23 +163,33 @@ export function SchulteGridTrainer({
 
   const sessionStatus = session?.status;
   const focusMode = sessionStatus === "running" || sessionStatus === "paused";
-  useTrainingFocus(focusMode, trainerRef);
+  const overlayMode = focusMode && !focusInPlace;
+  useTrainingFocus(overlayMode, trainerRef);
+  const previousStatusRef = useRef(sessionStatus);
+  useEffect(() => {
+    // A finished grid is the round's natural break for the training coach.
+    if (sessionStatus === "completed" && previousStatusRef.current !== "completed") {
+      reportTrainingEvent({ moduleId: "schulte-grid", type: "round-end" });
+    }
+    previousStatusRef.current = sessionStatus;
+  }, [sessionStatus]);
   useEffect(() => {
     if (sessionStatus !== "running") return undefined;
     const timerId = window.setInterval(() => {
       const currentTime = now();
       setClockMs(currentTime);
-      if (
-        parentPolicy &&
-        session &&
-        getSchulteElapsedMs(session, currentTime) >= parentPolicy.sessionMinutes * 60_000
-      ) {
+      if (!parentPolicy || !session) return;
+      const elapsedMs = getSchulteElapsedMs(session, currentTime);
+      if (elapsedMs >= parentPolicy.sessionMinutes * 60_000) {
         dispatch({ type: "pause", nowMs: currentTime });
         setError(`已达到家长设置的单次 ${parentPolicy.sessionMinutes} 分钟上限，训练已暂停。`);
+      } else if (usedTodayMinutes * 60_000 + elapsedMs >= parentPolicy.dailyMinutes * 60_000) {
+        dispatch({ type: "pause", nowMs: currentTime });
+        setError(`${permissionDenialLabels["daily-limit-reached"]}，训练已暂停。`);
       }
     }, 100);
     return () => window.clearInterval(timerId);
-  }, [dispatch, now, parentPolicy, session, sessionStatus]);
+  }, [dispatch, now, parentPolicy, session, sessionStatus, usedTodayMinutes]);
 
   const onCellSelect = useCallback(
     (value: number) => dispatch({ type: "select", value, nowMs: now() }),
@@ -205,6 +222,11 @@ export function SchulteGridTrainer({
 
   const reset = useCallback(() => {
     if (!session) return;
+    if (session.status !== "ready") {
+      // A finished or abandoned round used training time whether or not it was saved.
+      const elapsedMs = getSchulteElapsedMs(session, now());
+      setUsedTodayMinutes((used) => used + elapsedMs / 60_000);
+    }
     const strategy = getSchulteTrainingModeStrategy(session.mode);
     dispatch({
       type: "reset",
@@ -215,7 +237,7 @@ export function SchulteGridTrainer({
     setClockMs(0);
     setSavedRecordId(null);
     setError(null);
-  }, [dispatch, random, session]);
+  }, [dispatch, now, random, session]);
 
   const results = useMemo(() => {
     if (!session || session.status !== "completed") return null;
@@ -254,11 +276,17 @@ export function SchulteGridTrainer({
   const totalCells = session.targets.length;
   const elapsedMs = getSchulteElapsedMs(session, clockMs || now());
   const sessionLimitReached = Boolean(
-    parentPolicy && elapsedMs >= parentPolicy.sessionMinutes * 60_000,
+    parentPolicy &&
+    (elapsedMs >= parentPolicy.sessionMinutes * 60_000 ||
+      usedTodayMinutes * 60_000 + elapsedMs >= parentPolicy.dailyMinutes * 60_000),
   );
   const controlsLocked = session.status === "running" || session.status === "paused";
 
   const replaceSession = (size: SchulteGridSize, mode: SchulteTrainingMode) => {
+    if (session.status === "completed") {
+      const finishedMs = session.elapsedBeforeRunMs;
+      setUsedTodayMinutes((used) => used + finishedMs / 60_000);
+    }
     setSession(newSession(size, mode));
     setClockMs(0);
     setSavedRecordId(null);
@@ -283,7 +311,7 @@ export function SchulteGridTrainer({
         await trainer.requestFullscreen();
       }
     } catch (fullscreenError: unknown) {
-      setError(fullscreenError instanceof Error ? fullscreenError.message : "无法切换全屏模式");
+      setError(errorMessage(fullscreenError, "无法切换全屏模式"));
     }
   };
 
@@ -302,7 +330,7 @@ export function SchulteGridTrainer({
       await activeRepository.saveRecord(record);
       setSavedRecordId(record.id);
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : "无法保存本次训练");
+      setError(errorMessage(saveError, "无法保存本次训练"));
     } finally {
       setSaving(false);
     }
@@ -349,7 +377,7 @@ export function SchulteGridTrainer({
           <div className="schulte-message schulte-message--error" role="alert">
             {error}
           </div>
-          {!focusMode && (
+          {!focusMode && showDataBackup && (
             <SchulteDataBackup
               onRead={async () => {
                 const source = repositoryRef.current;
@@ -442,8 +470,12 @@ export function SchulteGridTrainer({
                     return;
                   }
                 }
+                setFocusInPlace(
+                  trainerRef.current !== null && document.fullscreenElement === trainerRef.current,
+                );
                 setClockMs(currentTime);
                 dispatch({ type: "start", nowMs: currentTime });
+                reportTrainingEvent({ moduleId: "schulte-grid", type: "round-start" });
               }}
             >
               开始训练
@@ -459,11 +491,7 @@ export function SchulteGridTrainer({
               disabled={sessionLimitReached}
               onClick={() => {
                 const currentTime = now();
-                if (
-                  parentPolicy &&
-                  getSchulteElapsedMs(session, currentTime) >= parentPolicy.sessionMinutes * 60_000
-                )
-                  return;
+                if (sessionLimitReached) return;
                 setClockMs(currentTime);
                 dispatch({ type: "resume", nowMs: currentTime });
               }}
@@ -481,8 +509,16 @@ export function SchulteGridTrainer({
             <Button
               variant="secondary"
               onClick={() => {
-                dispatch({ type: "pause", nowMs: now() });
-                if (window.confirm("退出本次训练并返回设置？未完成的训练不会保存。")) reset();
+                const wasRunning = session.status === "running";
+                dispatch({ type: "pause", nowMs: now(), countsAsInterruption: false });
+                if (window.confirm("退出本次训练并返回设置？未完成的训练不会保存。")) {
+                  reset();
+                } else if (wasRunning) {
+                  // The child chose to stay: carry on instead of leaving the round paused.
+                  const currentTime = now();
+                  setClockMs(currentTime);
+                  dispatch({ type: "resume", nowMs: currentTime });
+                }
               }}
             >
               退出训练
@@ -562,5 +598,5 @@ export function SchulteGridTrainer({
       ) : null}
     </section>
   );
-  return focusMode ? createPortal(view, document.body) : view;
+  return overlayMode ? createPortal(view, document.body) : view;
 }

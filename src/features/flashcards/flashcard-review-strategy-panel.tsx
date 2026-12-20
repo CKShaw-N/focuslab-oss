@@ -30,27 +30,31 @@ export function FlashcardReviewStrategyPanel({
   snapshot,
 }: FlashcardReviewStrategyPanelProps) {
   const [message, setMessage] = useState("");
-  const deckTitles = useMemo(
-    () => new Map(snapshot.decks.map((deck) => [deck.id, deck.title])),
+  const activeDecks = useMemo(
+    () => snapshot.decks.filter((deck) => deck.deletedAt === null),
     [snapshot.decks],
+  );
+  const deckTitles = useMemo(
+    () => new Map(activeDecks.map((deck) => [deck.id, deck.title])),
+    [activeDecks],
   );
   const reviewedCards = useMemo(() => {
     const reviewedCardIds = new Set(snapshot.reviewRecords.map((record) => record.cardId));
 
-    return snapshot.cards.filter((card) => reviewedCardIds.has(card.id));
-  }, [snapshot.cards, snapshot.reviewRecords]);
+    return snapshot.cards.filter(
+      (card) =>
+        card.deletedAt === null && deckTitles.has(card.deckId) && reviewedCardIds.has(card.id),
+    );
+  }, [deckTitles, snapshot.cards, snapshot.reviewRecords]);
 
   const handleRelearn = async (cardId: string) => {
-    await actions.relearnCard({ cardId });
-    setMessage("这张卡片已加入今日复习。");
+    setMessage("");
+    if (await actions.relearnCard({ cardId })) setMessage("这张卡片已加入今日复习。");
   };
 
   return (
     <div className="flashcard-review-strategy-panel">
-      <section
-        className="flashcard-review-strategy-card"
-        aria-labelledby="review-strategy-title"
-      >
+      <section className="flashcard-review-strategy-card" aria-labelledby="review-strategy-title">
         <div className="flashcard-review-strategy-heading">
           <span className="badge badge--success">复习算法</span>
           <h2 id="review-strategy-title">选择适合你的记忆节奏</h2>
@@ -59,14 +63,14 @@ export function FlashcardReviewStrategyPanel({
           </p>
         </div>
 
-        {snapshot.decks.length === 0 ? (
+        {activeDecks.length === 0 ? (
           <div className="flashcard-review-strategy-empty">
             <strong>还没有可配置的卡组</strong>
             <p>创建卡组后即可选择复习算法。</p>
           </div>
         ) : (
           <div className="flashcard-review-strategy-list">
-            {snapshot.decks.map((deck) => (
+            {activeDecks.map((deck) => (
               <div className="flashcard-review-strategy-row" key={deck.id}>
                 <div>
                   <strong>{deck.title}</strong>
@@ -80,6 +84,8 @@ export function FlashcardReviewStrategyPanel({
                   onChange={(event) => {
                     void actions.updateDeck({
                       id: deck.id,
+                      title: deck.title,
+                      description: deck.description,
                       reviewStrategy: flashcardReviewStrategySchema.parse(event.target.value),
                     });
                   }}
@@ -90,10 +96,7 @@ export function FlashcardReviewStrategyPanel({
         )}
       </section>
 
-      <section
-        className="flashcard-review-strategy-card"
-        aria-labelledby="reviewed-cards-title"
-      >
+      <section className="flashcard-review-strategy-card" aria-labelledby="reviewed-cards-title">
         <div className="flashcard-review-strategy-heading">
           <span className="badge">再次学习</span>
           <h2 id="reviewed-cards-title">重新学习已完成的卡片</h2>

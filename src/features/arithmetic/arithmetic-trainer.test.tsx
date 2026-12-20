@@ -24,6 +24,23 @@ describe("ArithmeticTrainer", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => vi.useRealTimers());
 
+  it("accepts an exact division with the remainder box left empty", async () => {
+    const user = userEvent.setup();
+    render(<ArithmeticTrainer repository={createRepository()} random={() => 0} />);
+    await screen.findByRole("button", { name: "开始口算训练" });
+    await user.selectOptions(screen.getByLabelText("运算类型"), "divide");
+    const count = screen.getByLabelText("题目数量");
+    await user.clear(count);
+    await user.type(count, "1");
+    await user.click(screen.getByRole("switch", { name: /允许除法余数/ }));
+    await user.click(screen.getByRole("button", { name: "开始口算训练" }));
+    expect(screen.getByLabelText("余数")).toBeInTheDocument();
+    expect(screen.getByLabelText("你的答案")).toHaveFocus();
+    await user.type(screen.getByLabelText("你的答案"), "1");
+    await user.click(screen.getByRole("button", { name: "提交答案（Enter）" }));
+    expect(await screen.findByText(/答对 1 题，答错 0 题/)).toBeInTheDocument();
+  });
+
   it("shows a blocking error without overwriting invalid historical records", async () => {
     const key = "focuslab.arithmetic.v1";
     localStorage.setItem(key, "broken-private-history");

@@ -72,7 +72,10 @@ export function schulteSessionReducer(
       status: "paused",
       elapsedBeforeRunMs: elapsedAt(state, action.nowMs),
       runStartedAtMs: null,
-      interruptionCount: state.interruptionCount + 1,
+      interruptionCount:
+        action.countsAsInterruption === false
+          ? state.interruptionCount
+          : state.interruptionCount + 1,
       feedback: "idle",
     });
   }

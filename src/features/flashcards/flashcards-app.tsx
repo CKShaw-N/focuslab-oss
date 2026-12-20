@@ -63,7 +63,9 @@ export function FlashcardsApp({ now = () => new Date(), repository }: Flashcards
           {
             value: "library",
             label: "卡片管理",
-            content: <FlashcardLibrary actions={actions} busy={busy} snapshot={snapshot} />,
+            content: (
+              <FlashcardLibrary actions={actions} busy={busy} error={error} snapshot={snapshot} />
+            ),
           },
           {
             value: "strategy",

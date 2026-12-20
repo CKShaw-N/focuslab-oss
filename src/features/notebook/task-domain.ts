@@ -3,11 +3,18 @@ import { addTask, readTasks, toggleTask } from "./tasks";
 
 /** Legacy projection, not a permanent task ID: valid only for this note revision. */
 export function projectTasks(notes: readonly Note[]) {
-  return notes
-    .filter((note) => !note.deleted)
-    .flatMap((note) =>
-      readTasks(note.body).map((task) => ({ ...task, note, key: `${note.id}:${task.line}` })),
-    );
+  return (
+    notes
+      .filter((note) => !note.deleted)
+      .flatMap((note) =>
+        readTasks(note.body).map((task) => ({ ...task, note, key: `${note.id}:${task.line}` })),
+      )
+      // Stable order across reloads: most recently changed note first, then line order.
+      .sort(
+        (left, right) =>
+          right.note.updatedAt.localeCompare(left.note.updatedAt) || left.line - right.line,
+      )
+  );
 }
 
 /** IDs and time are supplied by the application, keeping this rule deterministic. */

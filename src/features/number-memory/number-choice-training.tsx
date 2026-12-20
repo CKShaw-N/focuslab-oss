@@ -14,6 +14,7 @@ import {
 
 import { NumberCodeVisual } from "./number-code-visual";
 import { NumberTrainingFocus } from "./number-training-focus";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export interface NumberChoiceTrainingProps {
   readonly codes: readonly NumberCode[];
@@ -81,9 +82,17 @@ export function NumberChoiceTraining({ codes, random = Math.random }: NumberChoi
                 disabled={result !== null}
                 key={option.number}
                 type="button"
-                onClick={() =>
-                  setResult(option.number === question.target.number ? "correct" : "incorrect")
-                }
+                onClick={() => {
+                  const correct = option.number === question.target.number;
+                  setResult(correct ? "correct" : "incorrect");
+                  // Feedback waits for "下一题", so the coach may speak here.
+                  reportTrainingEvent({
+                    moduleId: "number-memory",
+                    type: "answer",
+                    correct,
+                    waitsForChild: true,
+                  });
+                }}
               >
                 {mode === "number-to-image" ? (
                   <>

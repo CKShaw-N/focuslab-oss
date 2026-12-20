@@ -82,9 +82,9 @@ export const numberSequenceAnswerSchema = z
   .trim()
   .min(1, "请输入数字序列")
   .max(64)
-  .regex(/^\d{1,2}(?:[\s,，]+\d{1,2})*$/, "请使用空格或逗号分隔 0 到 99")
+  .regex(/^\d{1,2}(?:[\s,，、]+\d{1,2})*$/, "请使用空格或逗号分隔 0 到 99")
   .transform((value, context) => {
-    const values = value.split(/[\s,，]+/).map(Number);
+    const values = value.split(/[\s,，、]+/).map(Number);
     if (values.some((candidate) => !numberCodeValueSchema.safeParse(candidate).success)) {
       context.addIssue({ code: "custom", message: "每个数字必须在 0 到 99 之间" });
       return z.NEVER;

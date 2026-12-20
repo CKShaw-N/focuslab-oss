@@ -16,6 +16,16 @@ import { childAudienceSchema } from "./schemas";
 import { getChildModuleAvailability } from "./selectors";
 import type { ChildAudience, ChildModuleAvailability } from "./types";
 import { ChildTrainingPermissionProvider } from "./child-training-permission-context";
+import { errorMessage } from "@/lib/error-message";
+import { TrainingTimeGuard, trainingTimeBlock } from "./training-time-guard";
+import { readModuleUsage } from "./training-usage";
+import {
+  TrainingCoach,
+  otherTrainingGroup,
+  trainingGroupOf,
+  type CoachModuleLink,
+} from "@/features/training-coach";
+import { isModuleInDevelopment } from "@/modules/development-status";
 
 export interface ChildModuleAccessGateProps {
   readonly audience?: unknown;
@@ -29,6 +39,27 @@ interface AccessState {
   readonly availability: ChildModuleAvailability;
   readonly module: ModuleDefinition | null;
   readonly policy: ModuleAccessPolicy | null;
+  readonly sessionBlock: string | null;
+  /** Modules of the other training group the child can open, for the coach's switch suggestion. */
+  readonly otherGroupModules: readonly CoachModuleLink[];
+}
+
+function otherGroupModulesFor(
+  moduleId: string,
+  modules: readonly ModuleDefinition[],
+  audience: ChildAudience,
+): CoachModuleLink[] {
+  const group = trainingGroupOf(moduleId);
+  if (!group) return [];
+  const target = otherTrainingGroup(group);
+  return modules
+    .filter(
+      (candidate) =>
+        trainingGroupOf(candidate.id) === target &&
+        !isModuleInDevelopment(candidate.id) &&
+        getChildModuleAvailability(candidate, audience).accessible,
+    )
+    .map((candidate) => ({ id: candidate.id, name: candidate.name, route: candidate.route }));
 }
 
 export function ChildModuleAccessGate({
@@ -60,16 +91,19 @@ export function ChildModuleAccessGate({
         const snapshot = await (repository ?? createBrowserModuleRepository()).load();
         const moduleDefinition =
           snapshot.modules.find((candidate) => candidate.id === moduleId) ?? null;
+        let sessionBlock: string | null = null;
         let availability: ChildModuleAvailability = moduleDefinition
           ? getChildModuleAvailability(moduleDefinition, audience)
           : { accessible: false, reason: "not-installed" };
         const policy = accessSnapshot ? findModulePolicy(accessSnapshot, moduleId) : null;
         if (availability.accessible && accessSnapshot) {
+          const nowMs = Date.now();
+          const usage = readModuleUsage(window.localStorage, moduleId, nowMs);
           const decision = policy
             ? evaluateTrainingAccess(policy, {
                 moduleId,
-                nowMs: Date.now(),
-                usedTodayMinutes: 0,
+                nowMs,
+                usedTodayMinutes: Math.min(usage.usedTodayMinutes, 1_440),
               })
             : ({ allowed: false, reason: "module-not-authorized" } as const);
           if (!decision.allowed) {
@@ -78,15 +112,29 @@ export function ChildModuleAccessGate({
               reason:
                 decision.reason === "outside-available-time"
                   ? "outside-available-time"
-                  : "parent-restricted",
+                  : decision.reason === "daily-limit-reached"
+                    ? "daily-limit-reached"
+                    : "parent-restricted",
             };
+          } else if (policy && trainingTimeBlock(policy, moduleId, usage, nowMs)) {
+            // Still inside a session that already used its time: ask for a break first.
+            sessionBlock = trainingTimeBlock(policy, moduleId, usage, nowMs);
           }
         }
 
-        if (!cancelled) setState({ audience, availability, module: moduleDefinition, policy });
+        if (!cancelled) {
+          setState({
+            audience,
+            availability,
+            module: moduleDefinition,
+            policy,
+            sessionBlock,
+            otherGroupModules: otherGroupModulesFor(moduleId, snapshot.modules, audience),
+          });
+        }
       } catch (loadError: unknown) {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法验证模块访问权限");
+          setError(errorMessage(loadError, "无法验证模块访问权限"));
         }
       }
     };
@@ -124,17 +172,25 @@ export function ChildModuleAccessGate({
   if (children) {
     return (
       <ChildTrainingPermissionProvider policy={state.policy}>
-        {children}
+        <TrainingTimeGuard
+          initialBlock={state.sessionBlock}
+          moduleId={state.module.id}
+          policy={state.policy}
+        >
+          {children}
+          <TrainingCoach
+            moduleId={state.module.id}
+            otherGroupModules={state.otherGroupModules}
+            sessionLimitMinutes={state.policy?.sessionMinutes ?? null}
+          />
+        </TrainingTimeGuard>
       </ChildTrainingPermissionProvider>
     );
   }
 
   return (
     <section className="child-module-placeholder">
-      <PixelModuleArt
-        className="child-module-placeholder__image"
-        moduleId={state.module.id}
-      />
+      <PixelModuleArt className="child-module-placeholder__image" moduleId={state.module.id} />
       <div>
         <Badge tone="warning">开发中 · 尚未开放</Badge>
         <h1>{state.module.name}</h1>

@@ -1,70 +1,41 @@
 import { z } from "zod";
 
-export const lessons = [
-  {
-    id: "greetings",
-    title: "日常问候",
-    items: [
-      {
-        expression: "Hello",
-        meaning: "你好",
-        example: "Hello, Anna!",
-        prompt: "用英语说：你好",
-        answers: ["hello", "hi"],
-      },
-      {
-        expression: "Thank you",
-        meaning: "谢谢你",
-        example: "Thank you for your help.",
-        prompt: "用英语说：谢谢你",
-        answers: ["thank you", "thanks"],
-      },
-      {
-        expression: "Good morning",
-        meaning: "早上好",
-        example: "Good morning, everyone!",
-        prompt: "用英语说：早上好",
-        answers: ["good morning"],
-      },
-    ],
-  },
-  {
-    id: "daily",
-    title: "生活词汇",
-    items: [
-      {
-        expression: "Book",
-        meaning: "书",
-        example: "This is my book.",
-        prompt: "写出“书”的英语单词",
-        answers: ["book", "a book"],
-      },
-      {
-        expression: "Water",
-        meaning: "水",
-        example: "I drink water every day.",
-        prompt: "写出“水”的英语单词",
-        answers: ["water"],
-      },
-      {
-        expression: "School",
-        meaning: "学校",
-        example: "I go to school.",
-        prompt: "写出“学校”的英语单词",
-        answers: ["school"],
-      },
-    ],
-  },
-] as const;
+import { builtInLessons, type BuiltInLessonId } from "./built-in-lessons";
+
+export const lessons = builtInLessons;
 
 export function normalizeAnswer(value: string): string {
-  return value
-    .normalize("NFKC")
-    .trim()
-    .toLowerCase()
-    .replace(/[.!?。！？]+$/u, "")
-    .trim()
-    .replace(/\s+/g, " ");
+  return (
+    value
+      .normalize("NFKC")
+      // iPad and phone keyboards type curly apostrophes and quotes by default.
+      .replace(/[\u2018\u2019\u02BC`´]/gu, "'")
+      .replace(/[\u201C\u201D]/gu, '"')
+      .trim()
+      .toLowerCase()
+      // Children often end with a comma or similar ("Hi,"); trailing punctuation never changes the word.
+      .replace(/[\s.!?,;:。！？，；：、]+$/u, "")
+      .trim()
+      .replace(/\s+/g, " ")
+  );
+}
+
+/**
+ * Recall order for a round: shuffled so children can't answer by remembering the study order.
+ * With two or more items the result always differs from the study order.
+ */
+export function shuffleRecallOrder(indices: readonly number[], random = Math.random): number[] {
+  const order = [...indices];
+  if (order.length < 2) return order;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j]!, order[i]!];
+    }
+    if (order.some((value, index) => value !== indices[index])) return order;
+  }
+  // A stuck random source still gets a different order: rotate by one.
+  return [...indices.slice(1), indices[0]!];
 }
 
 export function answerMatches(value: string, accepted: readonly string[]): boolean {
@@ -74,7 +45,12 @@ export function answerMatches(value: string, accepted: readonly string[]): boole
 const recordSchema = z
   .object({
     id: z.uuid(),
-    lessonId: z.union([z.enum(["greetings", "daily"]), z.string().regex(/^ai-[0-9a-f-]{36}$/)]),
+    lessonId: z.union([
+      z.enum(builtInLessons.map((lesson) => lesson.id) as [BuiltInLessonId, ...BuiltInLessonId[]]),
+      z.string().regex(/^ai-[0-9a-f-]{36}$/),
+      // Film-clip listening rounds; itemIndex then points into movieClips.
+      z.literal("movie-listening"),
+    ]),
     lessonTitle: z.string().max(80).optional(),
     completedAt: z.iso.datetime(),
     seconds: z.number().int().min(0).max(86400),
@@ -82,7 +58,7 @@ const recordSchema = z
       .array(
         z
           .object({
-            itemIndex: z.number().int().min(0).max(9),
+            itemIndex: z.number().int().min(0).max(99),
             answer: z.string().max(200),
             correct: z.boolean(),
           })
@@ -96,6 +72,7 @@ export type LanguageRecord = z.infer<typeof recordSchema>;
 export const languageHistorySchema = z
   .object({ schemaVersion: z.literal(1), records: z.array(recordSchema).max(1000) })
   .strict();
+export const LANGUAGE_RECORD_LIMIT = 1000;
 export const LANGUAGE_STORAGE_KEY = "focuslab.language-learning.v1";
 type StoragePort = Pick<Storage, "getItem" | "setItem">;
 
@@ -119,7 +96,11 @@ export function saveLanguageRecord(storage: StoragePort, record: LanguageRecord)
       throw new Error("记录冲突，未覆盖原数据");
     return history;
   }
-  const next = languageHistorySchema.parse({ ...history, records: [...history.records, value] });
+  // Keep the newest records so a full history never blocks saving the next round.
+  const next = languageHistorySchema.parse({
+    ...history,
+    records: [...history.records, value].slice(-LANGUAGE_RECORD_LIMIT),
+  });
   if (storage.getItem(LANGUAGE_STORAGE_KEY) !== original)
     throw new Error("记录已在另一页面改变，请重试");
   storage.setItem(LANGUAGE_STORAGE_KEY, JSON.stringify(next));

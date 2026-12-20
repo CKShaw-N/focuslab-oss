@@ -18,6 +18,8 @@ import {
 } from "@/permissions";
 import type { ParentControlRepository } from "@/services";
 
+import { TrainingRhythmSettings } from "@/features/training-coach/training-rhythm-settings";
+
 import { useParentControlSnapshot } from "./use-parent-control-snapshot";
 
 export interface ParentModulesProps {
@@ -64,6 +66,7 @@ export function ParentModules({ repository }: ParentModulesProps) {
 
   return (
     <div className="parent-module-list">
+      <TrainingRhythmSettings />
       {error ? (
         <p className="parent-notice parent-notice--error" role="alert">
           {error}

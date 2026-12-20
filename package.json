@@ -35,6 +35,9 @@
     "release:signoff:verify": "tsx scripts/verify-release-signoff.ts",
     "release:signoff:verify:final": "tsx scripts/verify-release-signoff.ts --final",
     "package:source": "tsx scripts/package-source-release.ts",
+    "clips:check": "tsx scripts/movie-clips.ts check",
+    "clips:candidates": "tsx scripts/movie-clips.ts candidates",
+    "clips:cut": "tsx scripts/movie-clips.ts cut",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

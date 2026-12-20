@@ -45,7 +45,7 @@ function nullableTextValue(formData: FormData, name: string): string | null {
 function cardDraftFromForm(form: HTMLFormElement, deckId: string) {
   const formData = new FormData(form);
   const tags = textValue(formData, "tags")
-    .split(",")
+    .split(/[,，、]/)
     .map((tag) => tag.trim())
     .filter((tag, index, all) => tag.length > 0 && all.indexOf(tag) === index);
   return {
@@ -64,10 +64,11 @@ interface DeckEditorProps {
   readonly actions: FlashcardActions;
   readonly busy: boolean;
   readonly deck: FlashcardDeck;
+  readonly error: string | null;
   readonly onClose: () => void;
 }
 
-function DeckEditor({ actions, busy, deck, onClose }: DeckEditorProps) {
+function DeckEditor({ actions, busy, deck, error, onClose }: DeckEditorProps) {
   return (
     <Modal isOpen title="编辑卡片组" onClose={onClose}>
       <form
@@ -96,6 +97,11 @@ function DeckEditor({ actions, busy, deck, onClose }: DeckEditorProps) {
             name="description"
           />
         </label>
+        {error ? (
+          <p className="flashcard-message flashcard-message--error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <Button disabled={busy} isLoading={busy} type="submit">
           保存修改
         </Button>
@@ -108,15 +114,16 @@ interface CardEditorModalProps {
   readonly actions: FlashcardActions;
   readonly busy: boolean;
   readonly editor: CardEditor;
+  readonly error: string | null;
   readonly onClose: () => void;
 }
 
-function CardEditorModal({ actions, busy, editor, onClose }: CardEditorModalProps) {
+function CardEditorModal({ actions, busy, editor, error, onClose }: CardEditorModalProps) {
   const card = editor.mode === "edit" ? editor.card : null;
   const deckId = editor.mode === "create" ? editor.deckId : editor.card.deckId;
   return (
     <Modal
-      description="图片只接受 HTTPS 地址或 /assets/ 下的本地资源。标签使用英文逗号分隔。"
+      description="图片只接受 HTTPS 地址或 /assets/ 下的本地资源。多个标签用逗号分隔。"
       isOpen
       title={card ? "编辑卡片" : "新建卡片"}
       onClose={onClose}
@@ -184,6 +191,11 @@ function CardEditorModal({ actions, busy, editor, onClose }: CardEditorModalProp
           name="tags"
           placeholder="英语, 水果"
         />
+        {error ? (
+          <p className="flashcard-message flashcard-message--error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <Button disabled={busy} isLoading={busy} type="submit">
           {card ? "保存卡片" : "创建卡片"}
         </Button>
@@ -195,16 +207,18 @@ function CardEditorModal({ actions, busy, editor, onClose }: CardEditorModalProp
 export interface FlashcardLibraryProps {
   readonly actions: FlashcardActions;
   readonly busy: boolean;
+  readonly error?: string | null;
   readonly snapshot: FlashcardRepositorySnapshot;
 }
 
-export function FlashcardLibrary({ actions, busy, snapshot }: FlashcardLibraryProps) {
+export function FlashcardLibrary({ actions, busy, error = null, snapshot }: FlashcardLibraryProps) {
   const activeDecks = snapshot.decks.filter((deck) => deck.deletedAt === null);
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
   const [editingDeck, setEditingDeck] = useState<FlashcardDeck | null>(null);
   const [cardEditor, setCardEditor] = useState<CardEditor | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [importText, setImportText] = useState("");
+  const [importMessage, setImportMessage] = useState("");
   const [exportText, setExportText] = useState("");
   const selectedDeck =
     activeDecks.find((deck) => deck.id === selectedDeckId) ?? activeDecks[0] ?? null;
@@ -358,11 +372,23 @@ export function FlashcardLibrary({ actions, busy, snapshot }: FlashcardLibraryPr
               <textarea className="input flashcard-json" readOnly value={exportText} />
             </label>
           </div>
+          {importMessage ? (
+            <p className="flashcard-message" role="status">
+              {importMessage}
+            </p>
+          ) : null}
           <div className="inline-actions">
             <Button
               disabled={busy || importText.trim().length === 0}
               variant="secondary"
-              onClick={() => void actions.importJson(importText)}
+              onClick={() => {
+                setImportMessage("");
+                void actions.importJson(importText).then((imported) => {
+                  if (!imported) return;
+                  setImportText("");
+                  setImportMessage("已导入并合并。本机较新的进度和已删除的内容都保留不变。");
+                });
+              }}
             >
               导入并合并
             </Button>
@@ -385,6 +411,7 @@ export function FlashcardLibrary({ actions, busy, snapshot }: FlashcardLibraryPr
           actions={actions}
           busy={busy}
           deck={editingDeck}
+          error={error}
           onClose={() => setEditingDeck(null)}
         />
       ) : null}
@@ -393,6 +420,7 @@ export function FlashcardLibrary({ actions, busy, snapshot }: FlashcardLibraryPr
           actions={actions}
           busy={busy}
           editor={cardEditor}
+          error={error}
           onClose={() => setCardEditor(null)}
         />
       ) : null}
@@ -413,9 +441,8 @@ export function FlashcardLibrary({ actions, busy, snapshot }: FlashcardLibraryPr
             deleteTarget.kind === "deck"
               ? actions.deleteDeck(deleteTarget.id)
               : actions.deleteCard(deleteTarget.id);
-          void operation.then((saved) => {
-            if (saved) setDeleteTarget(null);
-          });
+          // Close the dialog either way so a failure message on the page is not hidden behind it.
+          void operation.then(() => setDeleteTarget(null));
         }}
       />
     </div>

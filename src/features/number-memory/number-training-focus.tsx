@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui";
 import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export function NumberTrainingFocus({
   title,
@@ -36,6 +37,7 @@ export function NumberTrainingFocus({
           onClick={() => {
             setStarted(true);
             setActive(true);
+            reportTrainingEvent({ moduleId: "number-memory", type: "round-start" });
           }}
         >
           {started ? `继续${title}` : `开始${title}`}
@@ -54,7 +56,13 @@ export function NumberTrainingFocus({
     >
       <header className="number-training-focus__toolbar">
         <strong>{title}</strong>
-        <Button variant="secondary" onClick={() => setActive(false)}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setActive(false);
+            reportTrainingEvent({ moduleId: "number-memory", type: "round-end" });
+          }}
+        >
           暂停并返回
         </Button>
       </header>

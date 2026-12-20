@@ -1,5 +1,9 @@
 import { Badge, EmptyState } from "@/components/ui";
-import type { FlashcardRepositorySnapshot, FlashcardReviewRating } from "@/modules/flashcards";
+import {
+  formatFlashcardInterval,
+  type FlashcardRepositorySnapshot,
+  type FlashcardReviewRating,
+} from "@/modules/flashcards";
 
 const ratingLabels: Readonly<Record<FlashcardReviewRating, string>> = {
   again: "再来一次",
@@ -36,7 +40,7 @@ export function FlashcardRecords({ snapshot }: FlashcardRecordsProps) {
               </p>
             </div>
             <Badge tone={record.rating === "again" ? "warning" : "success"}>
-              {ratingLabels[record.rating]} · {record.intervalMinutes} 分钟
+              {ratingLabels[record.rating]} · {formatFlashcardInterval(record.intervalMinutes)}
             </Badge>
           </li>
         );

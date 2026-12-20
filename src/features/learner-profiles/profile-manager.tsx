@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import type { ProfileRegistry } from "@/modules/learner-profiles/profiles";
 import { loadProfiles, saveProfileChange } from "@/services/learner-profiles/store";
+import { errorMessage } from "@/lib/error-message";
 
 export function ProfileManager() {
   const [registry, setRegistry] = useState<ProfileRegistry | null>(null);
@@ -43,7 +44,7 @@ export function ProfileManager() {
       }
       setMessage(action ? "档案已保存。学习数据未迁移。" : "已重新读取，输入内容保留。");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "操作失败，输入保留。");
+      setError(errorMessage(cause, "操作失败，输入保留。"));
     } finally {
       lock.current = false;
       setBusy(false);

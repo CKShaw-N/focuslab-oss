@@ -50,7 +50,9 @@ export function NumberMemoryApp({ random = Math.random, repository }: NumberMemo
           {
             value: "codes",
             label: "编码管理",
-            content: <NumberCodeLibrary actions={actions} busy={busy} snapshot={snapshot} />,
+            content: (
+              <NumberCodeLibrary actions={actions} busy={busy} error={error} snapshot={snapshot} />
+            ),
           },
           {
             value: "choice",

@@ -3,13 +3,43 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { remainingTime, timerSettingsSchema, type Timer, type TimerAction } from "./timer";
 import { updateTimer } from "./timer-store";
+import { errorMessage } from "@/lib/error-message";
 
 const labels = { focus: "专注", short: "短休息", long: "长休息" };
+
+/** A short two-tone chime made in the browser, so no sound file is needed. */
+function playChime() {
+  try {
+    const AudioContextClass =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    [880, 660].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const startAt = context.currentTime + index * 0.35;
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.2, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.3);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 0.32);
+    });
+    window.setTimeout(() => void context.close(), 1_000);
+  } catch {
+    // Sound is a nice-to-have; the on-screen notice still shows.
+  }
+}
 export function PomodoroWidget() {
   const [timer, setTimer] = useState<Timer | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(0);
-  const [error, setError] = useState("");
+  const [pollError, setPollError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const error = actionError || pollError;
+  const lastStatus = useRef<Timer["status"] | null>(null);
   const [busy, setBusy] = useState(false);
   const [settingsError, setSettingsError] = useState("");
   const lock = useRef(false);
@@ -22,12 +52,15 @@ export function PomodoroWidget() {
       try {
         const next = await updateTimer("tick");
         if (alive) {
+          // Chime once when a running round reaches its end while the page is open.
+          if (lastStatus.current === "running" && next.status === "finished") playChime();
+          lastStatus.current = next.status;
           setTimer(next);
           setNow(Date.now());
-          setError("");
+          setPollError("");
         }
       } catch (cause) {
-        if (alive) setError(cause instanceof Error ? cause.message : "无法读取番茄钟");
+        if (alive) setPollError(errorMessage(cause, "无法读取番茄钟"));
       } finally {
         polling = false;
       }
@@ -48,11 +81,14 @@ export function PomodoroWidget() {
     lock.current = true;
     setBusy(true);
     try {
-      setTimer(await updateTimer(action));
+      const next = await updateTimer(action);
+      lastStatus.current = next.status;
+      setTimer(next);
       setNow(Date.now());
-      setError("");
+      setActionError("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "操作失败");
+      // Kept until the next action, so the 1-second poll doesn't wipe it before it can be read.
+      setActionError(errorMessage(cause, "操作失败"));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -65,8 +101,14 @@ export function PomodoroWidget() {
   return (
     <aside className="pomodoro-widget" aria-label="番茄时钟">
       {!expanded ? (
-        <Button variant="secondary" aria-expanded={false} onClick={() => setExpanded(true)}>
-          番茄钟{timer?.status === "running" ? ` ${clock}` : ""}
+        <Button
+          variant={timer?.status === "finished" ? "primary" : "secondary"}
+          aria-expanded={false}
+          onClick={() => setExpanded(true)}
+        >
+          番茄钟
+          {timer?.status === "running" ? ` ${clock}` : ""}
+          {timer?.status === "finished" ? ` · ${labels[timer.phase]}结束` : ""}
         </Button>
       ) : (
         <section className="pomodoro-panel">
@@ -208,7 +250,9 @@ export function PomodoroWidget() {
                 {settingsError ? <p role="alert">{settingsError}</p> : null}
               </form>
               <p>每 4 轮专注后长休息。关闭浮窗不停止计时。</p>
-              <p>仅本浏览器保存；关闭浏览器期间不会响铃，重新打开时结算。不影响训练自身计时。</p>
+              <p>
+                仅本浏览器保存；页面开着时一轮结束会响一声提示，关闭浏览器期间不会响铃，重新打开时结算。不影响训练自身计时。
+              </p>
             </>
           ) : (
             <p>正在读取计时状态…</p>

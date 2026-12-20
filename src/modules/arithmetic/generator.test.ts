@@ -24,6 +24,28 @@ describe("arithmetic generator", () => {
     },
   );
 
+  it("avoids 0 ÷ n questions and respects the minimum operand when dividing", () => {
+    for (const randomValue of [0, 0.01, 0.5, 0.999_999]) {
+      for (const allowRemainders of [false, true]) {
+        const question = generateArithmeticQuestion({
+          settings: {
+            ...DEFAULT_ARITHMETIC_SETTINGS,
+            operation: "divide",
+            minOperand: 3,
+            maxOperand: 50,
+            allowRemainders,
+          },
+          difficulty: 5,
+          random: () => randomValue,
+          createId: fixedId,
+        });
+        expect(question.right).toBeGreaterThanOrEqual(3);
+        expect(question.left).toBeGreaterThanOrEqual(question.right);
+        expect(question.answer.value).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
   it("never generates a zero divisor or illegal exact division", () => {
     for (const randomValue of [0, 0.01, 0.5, 0.999_999]) {
       const question = generateArithmeticQuestion({
@@ -77,18 +99,12 @@ describe("arithmetic generator", () => {
 
   it("returns quotient and remainder when remainder training is enabled", () => {
     expect(calculateArithmeticAnswer("divide", 17, 5)).toEqual({ value: 3, remainder: 2 });
-    expect(
-      isArithmeticAnswerCorrect(
-        { value: 3, remainder: 2 },
-        { value: 3, remainder: 2 },
-      ),
-    ).toBe(true);
-    expect(
-      isArithmeticAnswerCorrect(
-        { value: 3, remainder: 2 },
-        { value: 3, remainder: 1 },
-      ),
-    ).toBe(false);
+    expect(isArithmeticAnswerCorrect({ value: 3, remainder: 2 }, { value: 3, remainder: 2 })).toBe(
+      true,
+    );
+    expect(isArithmeticAnswerCorrect({ value: 3, remainder: 2 }, { value: 3, remainder: 1 })).toBe(
+      false,
+    );
   });
 
   it("rejects division by zero", () => {

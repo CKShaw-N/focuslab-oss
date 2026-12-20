@@ -31,6 +31,26 @@ function storage() {
   };
 }
 describe("memory palace storage", () => {
+  it("keeps the newest 500 records instead of failing once the history is full", () => {
+    const store = storage();
+    const records = Array.from({ length: 500 }, (_, index) => ({
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+      palaceId: palace.id,
+      title: palace.title,
+      completedAt: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString(),
+      seconds: 10,
+      recalled: [true, false],
+    }));
+    store.setItem(PALACE_KEY, JSON.stringify({ schemaVersion: 1, palaces: [], records }));
+    const next = savePalaceRecord(store, {
+      ...records[0]!,
+      id: "ca16b36a-5320-443d-a0a0-c655020a5639",
+      completedAt: "2026-09-29T00:00:00.000Z",
+    });
+    expect(next.records).toHaveLength(500);
+    expect(next.records.at(-1)?.id).toBe("ca16b36a-5320-443d-a0a0-c655020a5639");
+    expect(next.records.some((record) => record.id === records[0]!.id)).toBe(false);
+  });
   it("deletes only an unchanged palace and preserves historical results", () => {
     const store = storage();
     const saved = savePalace(store, palace).palaces[0]!;

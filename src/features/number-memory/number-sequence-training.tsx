@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { NumberTrainingFocus } from "./number-training-focus";
 
 import { Badge, Button, Card, CardBody, CardHeader, Input, Select } from "@/components/ui";
@@ -14,6 +14,8 @@ import {
   type NumberMemoryRandom,
   type NumberSequenceChallenge,
 } from "@/modules/number-memory";
+import { errorMessage } from "@/lib/error-message";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export interface NumberSequenceTrainingProps {
   readonly random?: NumberMemoryRandom;
@@ -28,6 +30,17 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
   const [memorizing, setMemorizing] = useState(true);
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [answered, setAnswered] = useState(false);
+  const answerInput = useRef<HTMLInputElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!memorizing && !answered) answerInput.current?.focus();
+  }, [answered, memorizing]);
+
+  useEffect(() => {
+    if (answered) nextButton.current?.focus();
+  }, [answered]);
 
   const createNext = (
     nextLength = length,
@@ -37,18 +50,29 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
     setMemorizing(true);
     setAnswer("");
     setFeedback(null);
+    setAnswered(false);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (answered) return;
     try {
+      const correct = evaluateSequenceAnswer(answer, challenge);
+      // Lock the answer once a verdict is shown, so the revealed answer can't be typed back in.
+      setAnswered(true);
+      reportTrainingEvent({
+        moduleId: "number-memory",
+        type: "answer",
+        correct,
+        waitsForChild: true,
+      });
       setFeedback(
-        evaluateSequenceAnswer(answer, challenge)
+        correct
           ? "回答正确，顺序完全一致。"
           : `顺序不一致，正确答案是 ${challenge.expected.map(formatNumberCode).join(" ")}。`,
       );
     } catch (error: unknown) {
-      setFeedback(error instanceof Error ? error.message : "数字序列格式无效");
+      setFeedback(errorMessage(error, "数字序列格式无效"));
     }
   };
 
@@ -108,20 +132,24 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
           ) : (
             <form className="number-sequence-answer" onSubmit={submit}>
               <Input
+                ref={answerInput}
                 autoComplete="off"
+                disabled={answered}
                 label={direction === "forward" ? "按顺序输入" : "按倒序输入"}
                 placeholder="例如：01 22 99"
                 value={answer}
                 onChange={(event) => setAnswer(event.currentTarget.value)}
               />
-              <Button type="submit">检查答案</Button>
+              <Button disabled={answered} type="submit">
+                检查答案
+              </Button>
             </form>
           )}
 
           {feedback ? (
             <div className="number-training-feedback" role="status">
               <strong>{feedback}</strong>
-              <Button variant="secondary" onClick={() => createNext()}>
+              <Button ref={nextButton} variant="secondary" onClick={() => createNext()}>
                 下一组
               </Button>
             </div>

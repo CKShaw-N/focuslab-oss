@@ -131,7 +131,12 @@ export interface SchulteSessionState {
 
 export type SchulteSessionAction =
   | { readonly type: "start"; readonly nowMs: number }
-  | { readonly type: "pause"; readonly nowMs: number }
+  | {
+      readonly type: "pause";
+      readonly nowMs: number;
+      /** False for a pause the child immediately took back, such as cancelling "退出训练". */
+      readonly countsAsInterruption?: boolean;
+    }
   | { readonly type: "resume"; readonly nowMs: number }
   | { readonly type: "select"; readonly value: number; readonly nowMs: number }
   | {

@@ -9,6 +9,7 @@ import {
 } from "@/services/number-memory/number-image-backup";
 import { importNumberImages } from "@/services/number-memory/local-number-images";
 import type { NumberCodeActions } from "./use-number-codes";
+import { errorMessage } from "@/lib/error-message";
 
 export function NumberImageBackupPanel({ actions }: { readonly actions: NumberCodeActions }) {
   const [preview, setPreview] = useState<Awaited<
@@ -28,7 +29,7 @@ export function NumberImageBackupPanel({ actions }: { readonly actions: NumberCo
     try {
       await operation();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "备份操作失败");
+      setError(errorMessage(cause, "备份操作失败"));
     } finally {
       lock.current = false;
       setBusy(false);

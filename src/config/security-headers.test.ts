@@ -31,6 +31,12 @@ describe("security headers", () => {
     expect(policy).not.toContain("'unsafe-eval'");
   });
 
+  it("allows video only from this site and Wikimedia Commons uploads", () => {
+    expect(toHeaderMap("production").get("Content-Security-Policy")).toContain(
+      "media-src 'self' https://upload.wikimedia.org;",
+    );
+  });
+
   it("allows the Next.js development evaluator only outside production", () => {
     const headers = toHeaderMap("development");
 

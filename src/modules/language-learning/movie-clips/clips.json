@@ -1,0 +1,189 @@
+{
+  "sources": [
+    {
+      "id": "sintel",
+      "title": "Sintel",
+      "year": 2010,
+      "author": "Blender Foundation (Durian Open Movie Project)",
+      "attribution": "© copyright Blender Foundation | www.sintel.org",
+      "licence": "CC BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "commonsFile": "File:Sintel movie 4K.webm",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm",
+      "streamUrl": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm.480p.vp9.webm",
+      "transcodeKey": "480p.vp9.webm",
+      "licenceCheckedAt": "2026-12-20",
+      "contentNote": "整部片有打斗和龙死去的情节；这里只取了没有打斗画面的对白。"
+    },
+    {
+      "id": "tears-of-steel",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "author": "Blender Foundation (Mango Open Movie Project)",
+      "attribution": "(CC) Blender Foundation | mango.blender.org",
+      "licence": "CC BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "commonsFile": "File:Tears of Steel 1080p.webm",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_1080p.webm",
+      "streamUrl": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cb/Tears_of_Steel_1080p.webm/Tears_of_Steel_1080p.webm.480p.vp9.webm",
+      "transcodeKey": "480p.vp9.webm",
+      "licenceCheckedAt": "2026-12-20",
+      "contentNote": "整部片有枪战、机器人战斗和两处脏话；这里只取了没有脏话的对白，画面里可能出现持枪人物。"
+    }
+  ],
+  "clips": [
+    {
+      "id": "sintel-thank-you",
+      "sourceId": "sintel",
+      "start": 125.1,
+      "end": 126.6,
+      "transcript": "Thank you.",
+      "meaning": "谢谢你。",
+      "level": "easy"
+    },
+    {
+      "id": "sintel-what-brings-you",
+      "sourceId": "sintel",
+      "start": 129.2,
+      "end": 134.0,
+      "transcript": "What brings you to the land of the gatekeepers?",
+      "meaning": "是什么让你来到守门人之地？",
+      "level": "hard"
+    },
+    {
+      "id": "sintel-searching",
+      "sourceId": "sintel",
+      "start": 134.8,
+      "end": 137.7,
+      "transcript": "I'm searching for someone.",
+      "meaning": "我在找一个人。",
+      "level": "medium"
+    },
+    {
+      "id": "sintel-a-dragon",
+      "sourceId": "sintel",
+      "start": 143.2,
+      "end": 145.3,
+      "transcript": "A dragon.",
+      "meaning": "一条龙。",
+      "level": "easy"
+    },
+    {
+      "id": "sintel-alone",
+      "sourceId": "sintel",
+      "start": 152.75,
+      "end": 156.1,
+      "transcript": "I've been alone for as long as I can remember.",
+      "meaning": "从我记事起，我就一直是一个人。",
+      "level": "hard"
+    },
+    {
+      "id": "sintel-almost-done",
+      "sourceId": "sintel",
+      "start": 207.1,
+      "end": 210.6,
+      "transcript": "We're almost done.",
+      "meaning": "我们快好了。（后面还有一声“嘘”）",
+      "level": "medium"
+    },
+    {
+      "id": "sintel-sit-still",
+      "sourceId": "sintel",
+      "start": 210.65,
+      "end": 213.7,
+      "transcript": "Hey, sit still.",
+      "meaning": "嘿，别乱动。",
+      "level": "easy"
+    },
+    {
+      "id": "sintel-good-night",
+      "sourceId": "sintel",
+      "start": 228.1,
+      "end": 232.4,
+      "transcript": "Good night, Scales.",
+      "meaning": "晚安，Scales。（Scales 是小龙的名字）",
+      "level": "easy"
+    },
+    {
+      "id": "sintel-closer",
+      "sourceId": "sintel",
+      "start": 460.7,
+      "end": 464.2,
+      "transcript": "You are closer than you know.",
+      "meaning": "你比自己以为的更接近了。",
+      "level": "medium"
+    },
+    {
+      "id": "tos-down-there",
+      "sourceId": "tears-of-steel",
+      "start": 116.8,
+      "end": 119.4,
+      "transcript": "Shouldn't you be down there?",
+      "meaning": "你不是应该在下面吗？",
+      "level": "medium"
+    },
+    {
+      "id": "tos-not-my-fault",
+      "sourceId": "tears-of-steel",
+      "start": 135.8,
+      "end": 138.4,
+      "transcript": "It's not my fault, you know.",
+      "meaning": "你知道的，这不是我的错。",
+      "level": "medium"
+    },
+    {
+      "id": "tos-are-you-ready",
+      "sourceId": "tears-of-steel",
+      "start": 190.8,
+      "end": 192.5,
+      "transcript": "Are you ready?",
+      "meaning": "你准备好了吗？",
+      "level": "easy"
+    },
+    {
+      "id": "tos-perfect",
+      "sourceId": "tears-of-steel",
+      "start": 201.4,
+      "end": 203.3,
+      "transcript": "Well, that's perfect.",
+      "meaning": "嗯，那正好。",
+      "level": "easy"
+    },
+    {
+      "id": "tos-nothing-to-worry",
+      "sourceId": "tears-of-steel",
+      "start": 224.3,
+      "end": 225.9,
+      "transcript": "Nothing to worry about.",
+      "meaning": "没什么好担心的。",
+      "level": "medium"
+    },
+    {
+      "id": "tos-sorry",
+      "sourceId": "tears-of-steel",
+      "start": 406.8,
+      "end": 408.5,
+      "transcript": "I'm sorry.",
+      "meaning": "对不起。",
+      "level": "easy"
+    },
+    {
+      "id": "tos-quiet-on-set",
+      "sourceId": "tears-of-steel",
+      "start": 427.8,
+      "end": 431.4,
+      "transcript": "Quiet on set! We're out of time!",
+      "meaning": "片场安静！我们没时间了！",
+      "level": "hard"
+    },
+    {
+      "id": "tos-lesson",
+      "sourceId": "tears-of-steel",
+      "start": 561.7,
+      "end": 564.5,
+      "transcript": "There's a lesson to be learned from this.",
+      "meaning": "这件事能让我们学到一课。",
+      "level": "hard"
+    }
+  ]
+}

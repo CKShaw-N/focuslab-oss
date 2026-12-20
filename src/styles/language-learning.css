@@ -71,3 +71,52 @@
     display: none;
   }
 }
+.movie-stage {
+  margin-block: 1rem;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--radius-lg);
+}
+.movie-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.35 / 1;
+  object-fit: contain;
+}
+.movie-credit {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.movie-choices {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.movie-choices button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.movie-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  margin-block: 1rem;
+  border: 0;
+}
+.movie-mode legend {
+  margin-bottom: 0.5rem;
+}
+.language-panel .movie-mode label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0;
+}
+.language-panel .movie-mode input {
+  width: auto;
+  min-height: 0;
+}

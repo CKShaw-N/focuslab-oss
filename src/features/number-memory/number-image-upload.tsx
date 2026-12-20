@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button, ConfirmDialog } from "@/components/ui";
 import { prepareNumberImage, writeNumberImage } from "@/services/number-memory/local-number-images";
 import { useNumberImage } from "./use-number-image";
+import { errorMessage } from "@/lib/error-message";
 
 export function NumberImageUpload({ number }: { readonly number: number }) {
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export function NumberImageUpload({ number }: { readonly number: number }) {
       setMessage(file ? "图片已保存在本浏览器" : "本地图片已移除，文字编码保持不变");
       setConfirm(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "图片保存失败");
+      setError(errorMessage(cause, "图片保存失败"));
     } finally {
       pending.current = false;
       setBusy(false);

@@ -72,6 +72,35 @@ describe("LocalStorageFlashcardRepository", () => {
     ).rejects.toThrow();
   });
 
+  it("imports an older backup without rolling back progress or restoring deleted cards", async () => {
+    const { repository, setNow } = createHarness();
+    await repository.createDeck({ title: "英语", description: "" });
+    await repository.createCard({ ...cardDraft, imageUrl: null });
+    await repository.createCard({ ...cardDraft, frontText: "pear", imageUrl: null });
+    const oldBackup = await repository.exportJson();
+    setNow("2026-07-16T08:05:00.000Z");
+    const reviewed = await repository.recordReview({ cardId: "entity-2", rating: "good" });
+    const progress = reviewed.cards.find((card) => card.id === "entity-2");
+    await repository.deleteCard("entity-3");
+
+    setNow("2026-07-16T08:10:00.000Z");
+    const merged = await repository.importJson(oldBackup);
+    expect(merged.cards.find((card) => card.id === "entity-2")).toEqual(progress);
+    expect(merged.cards.find((card) => card.id === "entity-3")?.deletedAt).not.toBeNull();
+  });
+
+  it("changes a deck's review strategy when title and description are passed along", async () => {
+    const { repository } = createHarness();
+    await repository.createDeck({ title: "英语", description: "基础" });
+    const updated = await repository.updateDeck({
+      id: "entity-1",
+      title: "英语",
+      description: "基础",
+      reviewStrategy: "leitner",
+    });
+    expect(updated.decks[0]?.reviewStrategy).toBe("leitner");
+  });
+
   it("records scheduling results and keeps learning history after soft deletion", async () => {
     const { repository, setNow } = createHarness();
     await repository.createDeck({ title: "英语", description: "" });

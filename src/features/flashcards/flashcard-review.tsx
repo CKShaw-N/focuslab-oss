@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
 
@@ -16,6 +16,7 @@ import {
 
 import { FlashcardImage } from "./flashcard-image";
 import type { FlashcardActions } from "./use-flashcards";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 const ratingOptions: readonly {
   readonly rating: FlashcardReviewRating;
@@ -39,10 +40,14 @@ export function FlashcardReview({ actions, busy, now, snapshot, error }: Flashca
   const [active, setActive] = useState(false);
   const surface = useRef<HTMLElement>(null);
   const [revealedCardId, setRevealedCardId] = useState<string | null>(null);
-  const queue = useMemo(
-    () => selectDueFlashcards(snapshot.cards, now().toISOString()),
-    [now, snapshot.cards],
-  );
+  const [, setClockTick] = useState(0);
+  // Re-check the queue every 30 seconds, so a card rated "再来一次" comes back once it is due.
+  useEffect(() => {
+    const timerId = window.setInterval(() => setClockTick((tick) => tick + 1), 30_000);
+    return () => window.clearInterval(timerId);
+  }, []);
+  const nowDate = now();
+  const queue = selectDueFlashcards(snapshot.cards, nowDate.toISOString());
   const card = queue[0];
   const deck = card
     ? snapshot.decks.find(
@@ -52,9 +57,22 @@ export function FlashcardReview({ actions, busy, now, snapshot, error }: Flashca
 
   useTrainingFocus(active && Boolean(card && deck), surface);
   if (!card || !deck) {
+    const nextDueMs = snapshot.cards
+      .filter((candidate) => candidate.deletedAt === null)
+      .map((candidate) => Date.parse(candidate.nextReviewAt))
+      .filter((dueMs) => dueMs > nowDate.getTime())
+      .sort((left, right) => left - right)[0];
+    const nextDueMinutes =
+      nextDueMs === undefined
+        ? null
+        : Math.max(1, Math.ceil((nextDueMs - nowDate.getTime()) / 60_000));
     return (
       <EmptyState
-        description="新建卡片后会立即进入队列；完成评价后会按间隔安排下次复习。"
+        description={
+          nextDueMinutes === null
+            ? "新建卡片后会立即进入队列；完成评价后会按间隔安排下次复习。"
+            : `下一张卡片约 ${formatFlashcardInterval(nextDueMinutes)}后到期，到时会自动出现在这里。`
+        }
         title="今天暂时没有待复习卡片"
       />
     );
@@ -65,7 +83,14 @@ export function FlashcardReview({ actions, busy, now, snapshot, error }: Flashca
     return (
       <div>
         <p>待复习 {queue.length} 张。暂停会保留本页当前卡片；刷新或切换栏目不保留翻面状态。</p>
-        <Button onClick={() => setActive(true)}>开始或继续卡片复习</Button>
+        <Button
+          onClick={() => {
+            setActive(true);
+            reportTrainingEvent({ moduleId: "flashcards", type: "round-start" });
+          }}
+        >
+          开始或继续卡片复习
+        </Button>
       </div>
     );
   return createPortal(
@@ -79,7 +104,14 @@ export function FlashcardReview({ actions, busy, now, snapshot, error }: Flashca
     >
       <header className="flashcard-focus-toolbar">
         <strong>卡片专注复习</strong>
-        <Button variant="secondary" disabled={busy} onClick={() => setActive(false)}>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => {
+            setActive(false);
+            reportTrainingEvent({ moduleId: "flashcards", type: "round-end" });
+          }}
+        >
           暂停并返回
         </Button>
       </header>
@@ -118,7 +150,19 @@ export function FlashcardReview({ actions, busy, now, snapshot, error }: Flashca
                 void actions
                   .recordReview({ cardId: card.id, rating: option.rating })
                   .then((saved) => {
-                    if (saved) setRevealedCardId(null);
+                    if (!saved) return;
+                    setRevealedCardId(null);
+                    reportTrainingEvent({
+                      moduleId: "flashcards",
+                      type: "answer",
+                      correct: option.rating !== "again",
+                      waitsForChild: false,
+                    });
+                    // Leave focus mode after the last due card instead of reopening it later by surprise.
+                    if (queue.length <= 1 && option.rating !== "again") {
+                      setActive(false);
+                      reportTrainingEvent({ moduleId: "flashcards", type: "round-end" });
+                    }
                   });
               }}
             >

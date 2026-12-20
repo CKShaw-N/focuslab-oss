@@ -14,6 +14,7 @@ import {
 } from "./task-domain";
 import { browserTaskRepository } from "./task-repository";
 import { WorkspaceNavigation } from "./workspace-navigation";
+import { errorMessage } from "@/lib/error-message";
 
 export function TaskWorkspace({
   repository = browserTaskRepository,
@@ -58,7 +59,7 @@ export function TaskWorkspace({
     try {
       await action();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "操作失败，原数据已保留");
+      setError(errorMessage(cause, "操作失败，原数据已保留"));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -103,6 +104,7 @@ export function TaskWorkspace({
               );
               replace(saved);
               setTitle("");
+              input.current?.focus();
               setSelected(`${saved.id}:0`);
               setMessage("待办已保存");
             });
@@ -115,7 +117,9 @@ export function TaskWorkspace({
             placeholder="要做什么？"
             maxLength={200}
             value={title}
-            disabled={!ready || busy}
+            disabled={!ready}
+            // Read-only rather than disabled while saving, so the cursor stays here for the next task.
+            readOnly={busy}
             onChange={(event) => setTitle(event.target.value)}
           />
           <Button type="submit" disabled={!ready || busy || !title.trim()}>

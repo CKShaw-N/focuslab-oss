@@ -34,6 +34,7 @@ import {
   readArithmeticDraftText,
   type ArithmeticDraft,
 } from "@/services/arithmetic/arithmetic-draft";
+import { reportTrainingEvent } from "@/features/training-coach";
 
 export interface ArithmeticTrainerProps {
   readonly createId?: () => string;
@@ -58,6 +59,7 @@ export function ArithmeticTrainer({
   const { actions, busy, error, snapshot } = useArithmeticRepository(repository);
   const [phase, setPhase] = useState<TrainingPhase>("settings");
   const surfaceRef = useRef<HTMLElement | null>(null);
+  const answerInputRef = useRef<HTMLInputElement | null>(null);
   const focusMode = phase === "training";
   useTrainingFocus(focusMode, surfaceRef);
   const [settings, setSettings] = useState<ArithmeticSettings | null>(null);
@@ -86,6 +88,12 @@ export function ArithmeticTrainer({
   const expectedDraftRef = useRef<string | null>(null);
   const conflictRef = useRef(false);
   const [draftConflict, setDraftConflict] = useState(false);
+  const currentQuestionId = current?.question.id ?? null;
+
+  // Put the cursor in the answer box for every new question, so the child can type straight away.
+  useEffect(() => {
+    if (phase === "training" && currentQuestionId) answerInputRef.current?.focus();
+  }, [currentQuestionId, phase]);
 
   function markDraftConflict() {
     conflictRef.current = true;
@@ -243,6 +251,7 @@ export function ArithmeticTrainer({
     if (!settings || !checkDraftOwner()) return;
     setCompletedBy(reason);
     setPhase("results");
+    reportTrainingEvent({ moduleId: "arithmetic", type: "round-end" });
     setRemainingSeconds(null);
     setDraftMessage("");
     setSaveFailed(false);
@@ -287,7 +296,7 @@ export function ArithmeticTrainer({
     return () => window.clearInterval(timer);
   }, [phase, timed]);
 
-  const start = (nextSettings: ArithmeticSettings) => {
+  const start = (nextSettings: ArithmeticSettings, persistSettings = true) => {
     if (!checkDraftOwner()) return;
     const nextDifficulty = createArithmeticDifficultyState(nextSettings.startingDifficulty);
     const timestamp = now();
@@ -308,7 +317,8 @@ export function ArithmeticTrainer({
     questionStartedAtRef.current = timestamp;
     setCurrent(nextQuestion(nextSettings, nextDifficulty));
     setPhase("training");
-    void actions.saveSettings(nextSettings);
+    reportTrainingEvent({ moduleId: "arithmetic", type: "round-start" });
+    if (persistSettings) void actions.saveSettings(nextSettings);
   };
 
   const showQuestion = (next: QueuedQuestion) => {
@@ -325,7 +335,8 @@ export function ArithmeticTrainer({
     const expectsRemainder = current.question.answer.remainder !== null;
     const parsed = arithmeticAnswerInputSchema.safeParse({
       value,
-      remainder: expectsRemainder ? remainder : "",
+      // An exact division has remainder 0, so an empty remainder box counts as 0.
+      remainder: expectsRemainder ? remainder.trim() || "0" : "",
     });
     if (!parsed.success) {
       setAnswerError(parsed.error.issues[0]?.message ?? "请输入有效答案");
@@ -348,6 +359,8 @@ export function ArithmeticTrainer({
     setAttempts(nextAttempts);
     setDifficulty(nextDifficulty);
     setWrongQuestions(nextWrong);
+    // The next question appears straight away, so the coach only shows a short note here.
+    reportTrainingEvent({ moduleId: "arithmetic", type: "answer", correct, waitsForChild: false });
 
     if (current.retry) {
       const nextRetryQueue = retryQueue.slice(1);
@@ -355,7 +368,8 @@ export function ArithmeticTrainer({
       if (nextRetryQueue[0]) {
         showQuestion({ question: nextRetryQueue[0], retry: true });
       } else {
-        complete("questions-complete", nextAttempts, nextDifficulty);
+        // Retrying wrong answers re-saves the same round, so keep how it originally ended.
+        complete(completedBy, nextAttempts, nextDifficulty);
       }
       return;
     }
@@ -408,7 +422,8 @@ export function ArithmeticTrainer({
     if (!checkDraftOwner()) return;
     const questions = [...unresolved.values()].slice(0, 100);
     if (!questions[0]) return;
-    start({ ...snapshot.settings, questionCount: questions.length, timeLimitSeconds: 0 });
+    // Reinforcement uses its own question count and no time limit; the child's saved settings stay as they are.
+    start({ ...snapshot.settings, questionCount: questions.length, timeLimitSeconds: 0 }, false);
     setReinforcementQueue(questions);
     setCurrent({ question: questions[0], retry: false });
   };
@@ -584,10 +599,17 @@ export function ArithmeticTrainer({
         {phase === "training" && current && settings && difficulty ? (
           <div className="arithmetic-training">
             <div className="arithmetic-training__meta">
-              <span>
-                第 {Math.min(baseAnswered + 1, settings.questionCount)} / {settings.questionCount}{" "}
-                题
-              </span>
+              {current.retry ? (
+                <span>
+                  错题重练 {Math.max(1, wrongQuestions.length - retryQueue.length + 1)} /{" "}
+                  {wrongQuestions.length} 题
+                </span>
+              ) : (
+                <span>
+                  第 {Math.min(baseAnswered + 1, settings.questionCount)} / {settings.questionCount}{" "}
+                  题
+                </span>
+              )}
               <span>难度 {difficulty.level}/5</span>
               {remainingSeconds === null ? (
                 <span>不限时</span>
@@ -607,16 +629,21 @@ export function ArithmeticTrainer({
                   ) : null}
                   <form className="arithmetic-answer-form" onSubmit={submit}>
                     <Input
-                      inputMode="numeric"
+                      ref={answerInputRef}
+                      autoComplete="off"
+                      // iOS numeric keyboards have no minus key, so allow the full keyboard when negatives are possible.
+                      inputMode={settings.allowNegativeResults ? "text" : "numeric"}
                       label="你的答案"
                       value={value}
                       onChange={(event) => setValue(event.target.value)}
                     />
                     {current.question.answer.remainder !== null ? (
                       <Input
+                        autoComplete="off"
                         inputMode="numeric"
                         label="余数"
                         min={0}
+                        placeholder="整除可留空"
                         value={remainder}
                         onChange={(event) => setRemainder(event.target.value)}
                       />

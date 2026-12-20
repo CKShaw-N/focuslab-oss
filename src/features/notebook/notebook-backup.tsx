@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { exportBackup, MAX_BACKUP_BYTES, parseBackup } from "./backup";
 import { importNotes, loadNotes, type Note } from "./store";
+import { errorMessage } from "@/lib/error-message";
 
 export function NotebookBackup({
   disabled,
@@ -26,7 +27,7 @@ export function NotebookBackup({
     try {
       await action();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "备份操作失败");
+      setError(errorMessage(cause, "备份操作失败"));
     } finally {
       lock.current = false;
       onBusy(false);
@@ -46,7 +47,8 @@ export function NotebookBackup({
             const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
             const link = document.createElement("a");
             link.href = url;
-            link.download = `focuslab-notebook-${new Date().toISOString().slice(0, 10)}.json`;
+            // Local date (sv-SE formats as YYYY-MM-DD), so a morning export in NZ is not labelled yesterday.
+            link.download = `focuslab-notebook-${new Date().toLocaleDateString("sv-SE")}.json`;
             link.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             setMessage("已生成备份，请确认下载文件已保存。");

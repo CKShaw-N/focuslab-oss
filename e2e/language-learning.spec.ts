@@ -7,29 +7,36 @@ test("mobile language learning saves results and retries only incorrect items", 
   await page.request.put("/api/mock-session", { data: { role: "child" } });
   await page.goto("/child/modules/language-learning");
   await page.getByRole("button", { name: "开始学习", exact: true }).click();
-  await page.getByRole("button", { name: "下一个词句" }).click();
-  await page.getByRole("button", { name: "下一个词句" }).click();
+  for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "下一个词句" }).click();
   await page.getByRole("button", { name: "开始回忆" }).click();
-  for (const [i, answer] of ["HELLO!", "wrong", "good morning"].entries()) {
-    await page.getByLabel("你的答案").fill(answer);
+  // Recall is shuffled, so answer by the question on screen.
+  const answers: Record<string, string> = {
+    "用英语说：你好": "HELLO!",
+    "用英语说：谢谢你": "wrong",
+    "用英语说：早上好": "good morning",
+    "用英语说：再见": "bye",
+    "用英语说：晚安": "good night",
+    "用英语说：你好吗？": "how are you",
+    "用英语说：我很好。": "I’m fine.",
+    "用英语说：对不起": "sorry",
+  };
+  for (let i = 0; i < 8; i++) {
+    const prompt = (await page.locator(".language-panel h2").textContent())!.trim();
+    await page.getByLabel("你的答案").fill(answers[prompt]!);
     await page.getByRole("button", { name: "检查答案" }).click();
-    await page.getByRole("button", { name: i === 2 ? "查看结果" : "下一题" }).click();
+    await page.getByRole("button", { name: i === 7 ? "查看结果" : "下一题" }).click();
   }
-  await expect(page.getByText("答对 2 / 3 题")).toBeVisible();
-  page.once("dialog", (dialog) => dialog.dismiss());
-  await page.getByRole("link", { name: "返回学习首页", exact: true }).click();
-  await expect(page.getByText("答对 2 / 3 题")).toBeVisible();
-  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
-  await expect(page.getByRole("status")).toHaveText("学习记录已保存");
+  await expect(page.getByText("答对 7 / 8 题")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   await page.getByRole("button", { name: "只练错题" }).click();
   await expect(page.getByRole("heading", { name: "Thank you", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "开始回忆" }).click();
   await page.getByLabel("你的答案").fill("thanks");
   await page.getByRole("button", { name: "检查答案" }).click();
   await page.getByRole("button", { name: "查看结果" }).click();
-  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   await page.reload();
-  await expect(page.getByText(/日常问候 · 2\/3 题/)).toBeVisible();
+  await expect(page.getByText(/日常问候 · 7\/8 题/)).toBeVisible();
   await expect(page.getByText(/日常问候 · 1\/1 题/)).toBeVisible();
   await page.getByRole("combobox", { name: "课程", exact: true }).selectOption("1");
   await page.getByRole("button", { name: "复习这次错题（1）", exact: true }).click();
@@ -38,7 +45,7 @@ test("mobile language learning saves results and retries only incorrect items", 
   await page.getByLabel("你的答案").fill("thanks");
   await page.getByRole("button", { name: "检查答案" }).click();
   await page.getByRole("button", { name: "查看结果" }).click();
-  await page.getByRole("button", { name: "保存学习记录 / 重试" }).click();
+  await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   const records = await page.evaluate(
     () => JSON.parse(localStorage.getItem("focuslab.language-learning.v1")!).records,
   );

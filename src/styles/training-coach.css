@@ -1,0 +1,79 @@
+/* In-training coach: small, non-blocking, above every training surface. */
+.training-coach {
+  position: fixed;
+  inset: auto var(--space-4) var(--space-4) auto;
+  z-index: 1100;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  max-width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+
+.training-coach-toast,
+.training-coach-card {
+  margin: 0;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+}
+
+.training-coach-toast {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+.training-coach-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  pointer-events: auto;
+}
+
+.training-coach-card p {
+  margin: 0;
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+
+.training-coach-card__title {
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+}
+
+.training-coach-card__tip {
+  color: var(--color-ink-muted) !important;
+  font-size: var(--font-size-sm);
+}
+
+.training-coach-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 640px) {
+  .training-coach {
+    inset: auto var(--space-3) var(--space-3) var(--space-3);
+    max-width: none;
+    justify-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .training-coach-toast,
+  .training-coach-card {
+    animation: training-coach-in 180ms ease-out;
+  }
+}
+
+@keyframes training-coach-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

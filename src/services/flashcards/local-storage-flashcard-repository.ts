@@ -42,6 +42,22 @@ function defaultCreateId(): string {
   return globalThis.crypto.randomUUID();
 }
 
+interface Versioned {
+  readonly id: string;
+  readonly updatedAt: string;
+}
+
+function mergeNewest<T extends Versioned>(local: readonly T[], incoming: readonly T[]): T[] {
+  const merged = new Map(local.map((item) => [item.id, item]));
+  for (const item of incoming) {
+    const existing = merged.get(item.id);
+    if (!existing || Date.parse(item.updatedAt) > Date.parse(existing.updatedAt)) {
+      merged.set(item.id, item);
+    }
+  }
+  return [...merged.values()];
+}
+
 export class LocalStorageFlashcardRepository implements FlashcardRepository {
   readonly #storage: Storage;
   readonly #storageKey: string;
@@ -180,7 +196,13 @@ export class LocalStorageFlashcardRepository implements FlashcardRepository {
       deckId: card.deckId,
       rating: request.rating,
       reviewedAt,
-      previousReviewAt: card.updatedAt,
+      // The last real review of this card (or when it was created), not its last edit.
+      previousReviewAt:
+        current.envelope.reviewRecords
+          .filter((entry) => entry.cardId === card.id)
+          .map((entry) => entry.reviewedAt)
+          .sort()
+          .at(-1) ?? card.createdAt,
       nextReviewAt: schedule.nextReviewAt,
       intervalMinutes: schedule.intervalMinutes,
       familiarityBefore: card.familiarity,
@@ -231,19 +253,23 @@ export class LocalStorageFlashcardRepository implements FlashcardRepository {
     }
     const bundle = flashcardExportBundleSchema.parse(parsed);
     const current = this.readEnvelope();
-    const importedDeckIds = new Set(bundle.decks.map((deck) => deck.id));
-    const importedCardIds = new Set(bundle.cards.map((card) => card.id));
-    return this.saveEnvelope({
-      ...current.envelope,
-      decks: [
-        ...bundle.decks.map((deck) => ({ ...deck, deletedAt: null })),
-        ...current.envelope.decks.filter((deck) => !importedDeckIds.has(deck.id)),
-      ],
-      cards: [
-        ...bundle.cards.map((card) => ({ ...card, deletedAt: null })),
-        ...current.envelope.cards.filter((card) => !importedCardIds.has(card.id)),
-      ],
-    });
+    // Merge item by item: whichever copy changed last wins, so importing an older backup
+    // never rolls back review progress or brings back something deleted since.
+    const decks = mergeNewest(
+      current.envelope.decks,
+      bundle.decks.map((deck) => ({ ...deck, deletedAt: null })),
+    );
+    const activeDeckIds = new Set(
+      decks.filter((deck) => deck.deletedAt === null).map((deck) => deck.id),
+    );
+    const localCardIds = new Set(current.envelope.cards.map((card) => card.id));
+    const cards = mergeNewest(
+      current.envelope.cards,
+      bundle.cards
+        .map((card) => ({ ...card, deletedAt: null }))
+        .filter((card) => localCardIds.has(card.id) || activeDeckIds.has(card.deckId)),
+    );
+    return this.saveEnvelope({ ...current.envelope, decks, cards });
   }
 
   async exportJson(): Promise<string> {

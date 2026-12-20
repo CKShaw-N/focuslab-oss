@@ -4,6 +4,7 @@ import {
   NUMBER_IMAGES_CHANGED,
   readNumberImage,
 } from "@/services/number-memory/local-number-images";
+import { errorMessage } from "@/lib/error-message";
 
 export function useNumberImage(number?: number) {
   const [image, setImage] = useState<{ number: number; url: string } | null>(null);
@@ -23,8 +24,7 @@ export function useNumberImage(number?: number) {
         setImage(next ? { number, url: next } : null);
         setError(null);
       } catch (cause) {
-        if (current === generation)
-          setError(cause instanceof Error ? cause.message : "图片读取失败");
+        if (current === generation) setError(errorMessage(cause, "图片读取失败"));
       }
     };
     void load();

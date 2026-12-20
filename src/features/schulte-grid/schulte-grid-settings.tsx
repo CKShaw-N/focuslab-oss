@@ -17,6 +17,7 @@ import {
 } from "@/modules/schulte-grid";
 import { createBrowserSchulteRepository } from "@/services";
 import { SchulteDataBackup } from "./schulte-data-backup";
+import { errorMessage } from "@/lib/error-message";
 
 export interface SchulteGridSettingsProps {
   readonly repository?: SchulteRepository;
@@ -66,7 +67,7 @@ export function SchulteGridSettings({ repository }: SchulteGridSettingsProps) {
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "无法加载舒尔特尺寸设置");
+          setError(errorMessage(loadError, "无法加载舒尔特尺寸设置"));
         }
       });
 
@@ -125,7 +126,7 @@ export function SchulteGridSettings({ repository }: SchulteGridSettingsProps) {
       setSettings(snapshot.settings);
       setNotice(`已${enabled ? "启用" : "停用"}${size}×${size}`);
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : "无法保存尺寸设置");
+      setError(errorMessage(saveError, "无法保存尺寸设置"));
     } finally {
       setBusySize(null);
     }
@@ -157,7 +158,7 @@ export function SchulteGridSettings({ repository }: SchulteGridSettingsProps) {
       const strategy = SCHULTE_TRAINING_MODE_STRATEGIES.find((item) => item.id === mode);
       setNotice(`已${enabled ? "启用" : "停用"}${strategy?.name ?? mode}`);
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : "无法保存训练模式设置");
+      setError(errorMessage(saveError, "无法保存训练模式设置"));
     } finally {
       setBusyMode(null);
     }

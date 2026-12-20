@@ -16,10 +16,17 @@ export interface NumberCodeEditorProps {
   readonly actions: NumberCodeActions;
   readonly busy: boolean;
   readonly code: NumberCode;
+  readonly error?: string | null;
   readonly onClose: () => void;
 }
 
-export function NumberCodeEditor({ actions, busy, code, onClose }: NumberCodeEditorProps) {
+export function NumberCodeEditor({
+  actions,
+  busy,
+  code,
+  error = null,
+  onClose,
+}: NumberCodeEditorProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -77,6 +84,11 @@ export function NumberCodeEditor({ actions, busy, code, onClose }: NumberCodeEdi
             required
           />
         </label>
+        {error ? (
+          <p className="number-memory-message number-memory-message--error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="inline-actions">
           <Button variant="ghost" onClick={onClose}>
             取消

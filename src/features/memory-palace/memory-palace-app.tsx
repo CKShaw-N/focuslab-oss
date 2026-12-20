@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { useChildTrainingPermission } from "@/features/child-home/child-training-permission-context";
 import { evaluateTrainingAccess } from "@/permissions";
 import {
+  createDemoPalace,
   exportPalaces,
   deletePalace,
+  findPalaceProblem,
   loadPalaces,
   mergePalaces,
   PALACE_BACKUP_LIMIT,
@@ -17,12 +19,43 @@ import {
   type PalaceData,
   type PalaceRecord,
 } from "@/modules/memory-palace/palace";
+import {
+  DEMO_PALACE_ID,
+  findScene,
+  palaceScenes,
+  type SceneId,
+} from "@/modules/memory-palace/scenes";
+import { PalaceScenePhoto } from "./palace-scene-photo";
+import { PalaceTutorial } from "./palace-tutorial";
+import { reportTrainingEvent } from "@/features/training-coach";
 
-const routeTemplates = [
-  { title: "我的房间", places: ["门口", "书桌", "窗边"] },
-  { title: "家的路线", places: ["玄关", "客厅沙发", "餐桌", "厨房", "卧室"] },
-  { title: "校园路线", places: ["校门", "操场", "教室门", "课桌", "图书馆"] },
-] as const;
+interface RouteTemplate {
+  readonly title: string;
+  readonly label: string;
+  readonly places: readonly { name: string; anchor?: { x: number; y: number } }[];
+  readonly sceneId?: SceneId;
+}
+
+const routeTemplates: readonly RouteTemplate[] = [
+  ...[
+    { title: "我的房间", places: ["门口", "书桌", "窗边"] },
+    { title: "家的路线", places: ["玄关", "客厅沙发", "餐桌", "厨房", "卧室"] },
+    { title: "校园路线", places: ["校门", "操场", "教室门", "课桌", "图书馆"] },
+  ].map((template) => ({
+    title: template.title,
+    label: template.title,
+    places: template.places.map((name) => ({ name })),
+  })),
+  ...palaceScenes.map((scene) => ({
+    title: `${scene.title}路线`,
+    label: `${scene.title}（带照片）`,
+    sceneId: scene.id,
+    places: scene.anchors.map((anchor) => ({
+      name: anchor.name,
+      anchor: { x: anchor.x, y: anchor.y },
+    })),
+  })),
+];
 
 export function MemoryPalaceApp() {
   const policy = useChildTrainingPermission();
@@ -43,8 +76,10 @@ export function MemoryPalaceApp() {
   const [pending, setPending] = useState<PalaceData | null>(null);
   const [reading, setReading] = useState(false);
   const [templateIndex, setTemplateIndex] = useState(0);
+  const alertRef = useRef<HTMLParagraphElement>(null);
   const active = mode === "study" || mode === "recall";
   const place = draft?.places[placeIndex];
+  const scene = findScene(draft?.sceneId);
   const matchingPalaces =
     data?.palaces.filter((p) =>
       `${p.title}\n${p.places.map((entry) => entry.name).join("\n")}`
@@ -65,6 +100,10 @@ export function MemoryPalaceApp() {
       mounted = false;
     };
   }, []);
+  useEffect(() => {
+    // The alert sits above a long editor, so bring it into view when it changes.
+    if (error) alertRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [error]);
   useEffect(() => {
     if (!active) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -113,8 +152,65 @@ export function MemoryPalaceApp() {
     });
     setDirty(true);
   }
+  function changeAnchor(anchor: { x: number; y: number } | undefined, name?: string) {
+    if (!draft) return;
+    setDraft({
+      ...draft,
+      places: draft.places.map((p, i) => {
+        if (i !== placeIndex) return p;
+        const next = { ...p, name: name ?? p.name };
+        if (anchor) next.anchor = anchor;
+        else delete next.anchor;
+        return next;
+      }),
+    });
+    setDirty(true);
+  }
+  function changeScene(value: string) {
+    if (!draft) return;
+    const next: Palace = {
+      ...draft,
+      // Anchors belong to one photo, so switching photos clears them.
+      places: draft.places.map(({ name, content, association }) => ({
+        name,
+        content,
+        association,
+      })),
+    };
+    const chosen = findScene(value);
+    if (chosen) next.sceneId = chosen.id;
+    else delete next.sceneId;
+    setDraft(next);
+    setDirty(true);
+  }
+  function loadDemo() {
+    if (!data) return;
+    try {
+      const existing = data.palaces.find((p) => p.id === DEMO_PALACE_ID);
+      let demo = existing;
+      if (!demo) {
+        const next = savePalace(localStorage, createDemoPalace());
+        setData(next);
+        demo = next.palaces.find((p) => p.id === DEMO_PALACE_ID)!;
+      }
+      if (!choose(demo)) return;
+      setNotice(
+        existing
+          ? "已打开示范宫殿。点“开始记忆”，按顺序走一遍。"
+          : "示范宫殿已保存。点“开始记忆”，按顺序走一遍。",
+      );
+    } catch {
+      setError("示范宫殿载入失败，可能是存储空间不足或宫殿已达 30 个上限。原数据未改变。");
+    }
+  }
   function persist() {
     if (!draft) return;
+    const problem = findPalaceProblem(draft);
+    if (problem) {
+      if (problem.placeIndex !== undefined) setPlaceIndex(problem.placeIndex);
+      setError(`还不能保存：${problem.message}当前编辑仍保留。`);
+      return;
+    }
     try {
       const next = savePalace(localStorage, draft);
       setData(next);
@@ -138,6 +234,7 @@ export function MemoryPalaceApp() {
     setStarted(Date.now());
     setNow(Date.now());
     setMode("study");
+    reportTrainingEvent({ moduleId: "memory-palace", type: "round-start" });
     setRatings([]);
     setResult(null);
     setSaved(false);
@@ -148,18 +245,39 @@ export function MemoryPalaceApp() {
     if (!draft || !revealed || !allowed(Date.now())) return;
     const next = [...ratings, recalled];
     setRatings(next);
+    reportTrainingEvent({
+      moduleId: "memory-palace",
+      type: "answer",
+      correct: recalled,
+      waitsForChild: false,
+    });
     setRevealed(false);
     if (placeIndex + 1 < draft.places.length) setPlaceIndex(placeIndex + 1);
     else {
-      setResult({
+      const finished: PalaceRecord = {
         id: crypto.randomUUID(),
         palaceId: draft.id,
         title: draft.title,
         completedAt: new Date().toISOString(),
         seconds: Math.min(86400, Math.max(0, Math.floor((Date.now() - started) / 1000))),
         recalled: next,
-      });
+      };
+      setResult(finished);
       setMode("result");
+      reportTrainingEvent({ moduleId: "memory-palace", type: "round-end" });
+      // Save straight away so a finished round is never lost to a forgotten button.
+      saveRecord(finished);
+    }
+  }
+  function saveRecord(record: PalaceRecord) {
+    try {
+      setData(savePalaceRecord(localStorage, record));
+      setSaved(true);
+      setNotice("本轮自评记录已自动保存");
+      setError("");
+    } catch {
+      setSaved(false);
+      setError("自动保存失败，本轮结果仍保留。请点“重试保存”，或复制下方结果备份。");
     }
   }
   return (
@@ -186,10 +304,19 @@ export function MemoryPalaceApp() {
         选择熟悉的地点，把记忆内容与地点联系起来。结果由你自评，不是 AI
         评分。数据仅保存在此浏览器，请定期备份。
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" ref={alertRef}>
+          {error}
+        </p>
+      )}
       <p role="status">{notice}</p>
       {mode === "edit" && data && (
         <>
+          <PalaceTutorial
+            defaultOpen={data.palaces.length === 0}
+            disabled={reading}
+            onTryDemo={loadDemo}
+          />
           <label>
             宫殿路线模板
             <select
@@ -197,24 +324,29 @@ export function MemoryPalaceApp() {
               onChange={(event) => setTemplateIndex(Number(event.target.value))}
             >
               {routeTemplates.map((template, index) => (
-                <option key={template.title} value={index}>
-                  {template.title} · {template.places.length} 个地点
+                <option key={template.label} value={index}>
+                  {template.label} · {template.places.length} 个地点
                 </option>
               ))}
             </select>
           </label>
-          <p>从熟悉的路线开始，可修改地点名称；填写每站记忆内容后保存即可训练。</p>
+          <p>
+            从熟悉的路线开始，可修改地点名称；填写每站记忆内容后保存即可训练。带照片的模板已标好定位点。
+          </p>
           <div className="inline-actions">
             <Button
               onClick={() => {
+                const template = routeTemplates[templateIndex]!;
                 const value: Palace = {
                   id: crypto.randomUUID(),
                   revision: 0,
-                  title: routeTemplates[templateIndex]!.title,
-                  places: routeTemplates[templateIndex]!.places.map((name) => ({
-                    name,
+                  title: template.title,
+                  ...(template.sceneId ? { sceneId: template.sceneId } : {}),
+                  places: template.places.map((entry) => ({
+                    name: entry.name,
                     content: "",
                     association: "",
+                    ...(entry.anchor ? { anchor: { ...entry.anchor } } : {}),
                   })),
                 };
                 if (choose(value)) setDirty(true);
@@ -363,6 +495,53 @@ export function MemoryPalaceApp() {
                   }}
                 />
               </label>
+              <label>
+                房间照片
+                <select value={draft.sceneId ?? ""} onChange={(e) => changeScene(e.target.value)}>
+                  <option value="">不用照片</option>
+                  {palaceScenes.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {scene && (
+                <>
+                  <p>
+                    点一下照片，把第 {placeIndex + 1}{" "}
+                    站放在那里；或直接选照片里的物品。点圆圈可切换站点。
+                  </p>
+                  <PalaceScenePhoto
+                    scene={scene}
+                    places={draft.places}
+                    activeIndex={placeIndex}
+                    mode="edit"
+                    onPlace={(anchor) => changeAnchor(anchor)}
+                    onSelect={setPlaceIndex}
+                  />
+                  <div className="palace-anchor-picks" role="group" aria-label="照片里的物品">
+                    {scene.anchors.map((anchor) => (
+                      <Button
+                        key={anchor.name}
+                        size="sm"
+                        variant={place.name === anchor.name ? "primary" : "secondary"}
+                        onClick={() => changeAnchor({ x: anchor.x, y: anchor.y }, anchor.name)}
+                      >
+                        {anchor.name}
+                      </Button>
+                    ))}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={!place.anchor}
+                      onClick={() => changeAnchor(undefined)}
+                    >
+                      清除本站定位
+                    </Button>
+                  </div>
+                </>
+              )}
               <h3>地点 {placeIndex + 1}</h3>
               <label>
                 地点名称
@@ -502,6 +681,14 @@ export function MemoryPalaceApp() {
                 第 {placeIndex + 1}/{draft.places.length} 站 ·{" "}
                 {Math.max(0, Math.floor((now - started) / 1000))} 秒
               </p>
+              {scene && (
+                <PalaceScenePhoto
+                  scene={scene}
+                  places={draft.places}
+                  activeIndex={placeIndex}
+                  mode={mode}
+                />
+              )}
               <h3>{place.name}</h3>
               {mode === "study" || revealed ? (
                 <>
@@ -509,7 +696,11 @@ export function MemoryPalaceApp() {
                   <p className="palace-text">{place.association}</p>
                 </>
               ) : (
-                <p>闭上眼回想：这个地点放了什么？先在心里回答，再揭晓。</p>
+                <p>
+                  {scene && place.anchor
+                    ? "看看照片上亮起的位置：这里放了什么？先在心里回答，再揭晓。"
+                    : "闭上眼回想：这个地点放了什么？先在心里回答，再揭晓。"}
+                </p>
               )}
               {mode === "study" ? (
                 <Button
@@ -567,21 +758,7 @@ export function MemoryPalaceApp() {
                   </li>
                 ))}
               </ul>
-              <Button
-                disabled={saved}
-                onClick={() => {
-                  try {
-                    setData(savePalaceRecord(localStorage, result));
-                    setSaved(true);
-                    setNotice("本轮自评记录已保存");
-                    setError("");
-                  } catch {
-                    setError("记录保存失败，本轮结果仍保留，请重试或复制备份。");
-                  }
-                }}
-              >
-                {saved ? "记录已保存" : "保存本轮记录 / 重试"}
-              </Button>
+              {!saved && <Button onClick={() => saveRecord(result)}>重试保存</Button>}
               <Button
                 disabled={!saved}
                 onClick={() => {

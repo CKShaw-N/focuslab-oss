@@ -43,7 +43,7 @@ test("palace editor and recall preserve saved routes, self-ratings and backup", 
       .click();
   }
   await expect(page.getByText("自评记住 2/3 个地点")).toBeVisible();
-  await page.getByRole("button", { name: "保存本轮记录 / 重试" }).click();
+  await expect(page.getByRole("status")).toHaveText("本轮自评记录已自动保存");
   await page.getByRole("button", { name: "返回路线" }).click();
   await page.reload();
   await page.getByRole("combobox", { name: "选择已保存宫殿" }).selectOption({ label: "测试房间" });

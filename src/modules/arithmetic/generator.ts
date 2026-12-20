@@ -67,12 +67,14 @@ function buildOperands(
   random: ArithmeticRandom,
 ): { readonly left: number; readonly right: number } {
   if (operation === "divide") {
-    const right = randomInteger(1, Math.max(1, max), random);
+    const upper = Math.max(1, max);
+    // Respect the minimum operand for the divisor and avoid trivial 0 ÷ n questions.
+    const right = randomInteger(Math.min(Math.max(1, min), upper), upper, random);
     if (allowRemainders) {
-      return { left: randomInteger(min, max, random), right };
+      return { left: randomInteger(Math.max(min, right), Math.max(upper, right), random), right };
     }
-    const maxQuotient = Math.max(1, Math.floor(max / right));
-    const quotient = randomInteger(0, maxQuotient, random);
+    const maxQuotient = Math.max(1, Math.floor(upper / right));
+    const quotient = randomInteger(1, maxQuotient, random);
     return { left: right * quotient, right };
   }
 
@@ -118,9 +120,7 @@ export function generateArithmeticQuestion({
   const progress = difficulty / 5;
   const effectiveMax = Math.max(
     settings.minOperand,
-    Math.ceil(
-      settings.minOperand + (settings.maxOperand - settings.minOperand) * progress,
-    ),
+    Math.ceil(settings.minOperand + (settings.maxOperand - settings.minOperand) * progress),
   );
   const { left, right } = buildOperands(
     operation,
@@ -133,8 +133,7 @@ export function generateArithmeticQuestion({
   const rawAnswer = calculateArithmeticAnswer(operation, left, right);
   const answer = {
     ...rawAnswer,
-    remainder:
-      operation === "divide" && settings.allowRemainders ? rawAnswer.remainder : null,
+    remainder: operation === "divide" && settings.allowRemainders ? rawAnswer.remainder : null,
   };
   return arithmeticQuestionSchema.parse({
     id: createId(),

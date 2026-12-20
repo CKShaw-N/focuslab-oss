@@ -26,7 +26,8 @@ export function createSecurityHeaders(
       directChat
         ? `connect-src 'self' https:${nodeEnvironment === "development" ? " http://localhost:* http://127.0.0.1:* http://[::1]:*" : ""}`
         : "connect-src 'self'",
-      "media-src 'self'",
+      // Film-clip listening streams openly licensed clips from Wikimedia Commons.
+      "media-src 'self' https://upload.wikimedia.org",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",

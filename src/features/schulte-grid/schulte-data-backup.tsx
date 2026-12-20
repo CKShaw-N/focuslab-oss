@@ -5,6 +5,7 @@ import {
   MAX_SCHULTE_RECOVERY_BYTES,
   parseSchulteRecovery,
 } from "@/services/schulte-grid/schulte-recovery";
+import { errorMessage } from "@/lib/error-message";
 
 export function SchulteDataBackup({
   onRead,
@@ -64,7 +65,7 @@ export function SchulteDataBackup({
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
           } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "备份生成失败，原始数据未修改。");
+            setError(errorMessage(cause, "备份生成失败，原始数据未修改。"));
           } finally {
             setBusy(false);
           }
@@ -99,7 +100,7 @@ export function SchulteDataBackup({
                     envelope = parseSchulteRecovery(text);
                   setPreview({ text, expected: await onRead(), count: envelope.records.length });
                 } catch (cause) {
-                  setError(cause instanceof Error ? cause.message : "文件读取失败");
+                  setError(errorMessage(cause, "文件读取失败"));
                 } finally {
                   input.value = "";
                   setBusy(false);
@@ -131,7 +132,7 @@ export function SchulteDataBackup({
                     setConfirmed(false);
                     setMessage(`恢复成功，原文另存于本浏览器 ${key}。请刷新页面重新读取。`);
                   } catch (cause) {
-                    setError(cause instanceof Error ? cause.message : "恢复失败，请保留备份后排查");
+                    setError(errorMessage(cause, "恢复失败，请保留备份后排查"));
                   } finally {
                     setBusy(false);
                   }

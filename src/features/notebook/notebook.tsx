@@ -7,6 +7,7 @@ import { NotebookBackup } from "./notebook-backup";
 import { updateTimer } from "@/features/pomodoro/timer-store";
 import { addTask, readTasks, toggleTask } from "./tasks";
 import { WorkspaceNavigation } from "./workspace-navigation";
+import { errorMessage } from "@/lib/error-message";
 
 function Editor({
   note,
@@ -53,13 +54,25 @@ function Editor({
       } else setStatus("有新修改待保存");
     } catch (cause) {
       if (alive.current) {
-        setError(cause instanceof Error ? cause.message : "保存失败");
+        setError(errorMessage(cause, "保存失败"));
         setStatus("保存失败，内容仍在编辑框中");
       }
     } finally {
       writing.current = false;
     }
   }, [onSaved, onDirty]);
+  // Save right away when the editor closes (for example the child taps another page in the
+  // sidebar), instead of dropping edits still waiting for the debounce.
+  const persistRef = useRef(persist);
+  useEffect(() => {
+    persistRef.current = persist;
+  }, [persist]);
+  useEffect(
+    () => () => {
+      void persistRef.current();
+    },
+    [],
+  );
   useEffect(() => {
     if (status !== "有修改待保存" && status !== "有新修改待保存") return;
     const timer = setTimeout(() => {
@@ -132,7 +145,7 @@ function Editor({
               setTaskText("");
               setTaskError("");
             } catch (cause) {
-              setTaskError(cause instanceof Error ? cause.message : "添加失败");
+              setTaskError(errorMessage(cause, "添加失败"));
             }
           }}
         >
@@ -156,6 +169,23 @@ function Editor({
       </section>
       {error ? <p role="alert">{error}</p> : null}
       <Button onClick={() => void persist()}>立即保存 / 重试</Button>
+      {error ? (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            if (
+              !window.confirm("放弃这次未保存的修改，并重新读取最新内容？请先复制需要保留的文字。")
+            )
+              return;
+            // Clear the unsaved flag first so the page can reload without being blocked.
+            latest.current = saved.current;
+            onDirty(false);
+            window.location.reload();
+          }}
+        >
+          放弃修改并重新读取
+        </Button>
+      ) : null}
     </section>
   );
 }
@@ -212,7 +242,7 @@ export function Notebook() {
       onSaved(result);
       setSelected(result.deleted ? null : result.id);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "操作失败");
+      setError(errorMessage(cause, "操作失败"));
     } finally {
       setBusy(false);
     }
@@ -231,7 +261,7 @@ export function Notebook() {
       setNotes((items) => items.filter((item) => item.id !== note.id));
       setSelected(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "删除失败");
+      setError(errorMessage(cause, "删除失败"));
     } finally {
       setBusy(false);
     }
@@ -359,7 +389,7 @@ export function Notebook() {
                           "已关联专注主题。打开番茄钟即可开始；结束后可返回这条笔记写小结。",
                         );
                       } catch (cause) {
-                        setError(cause instanceof Error ? cause.message : "关联失败");
+                        setError(errorMessage(cause, "关联失败"));
                       } finally {
                         setBusy(false);
                       }
