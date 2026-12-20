@@ -13,3 +13,4 @@ work
 .env.*
 docker.env
 *.tsbuildinfo
+android

@@ -44,6 +44,10 @@ npm run dev
 
 更多说明见 [架构](ARCHITECTURE.md)、[模块开发](MODULE_DEVELOPMENT.md)、[家长指南](PARENT_GUIDE.md)、[管理员指南](ADMIN_GUIDE.md)、[测试](TESTING.md)、[部署](DEPLOYMENT.md)、[备份与恢复](BACKUP_AND_RESTORE.md)。
 
+## 安卓版
+
+每次发布版本时会自动打包一个安卓 APK，放在 GitHub Release 里。它会全屏打开线上的 FocusLab 网站，需要联网。打包方式和发布前的设置见 [安卓 APK 说明](docs/ANDROID.md)。
+
 ## 安全提醒
 
 - `.env`、`docker.env`、数据库口令和连接串不要提交到 Git。
@@ -108,6 +112,10 @@ npm run dev
 ```
 
 Open http://localhost:3000. Use a dedicated local database and never real children's data for testing. See [CONTRIBUTING.md](CONTRIBUTING.md), [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md) and [SECURITY.md](SECURITY.md).
+
+### Android
+
+Each version release builds an Android APK and attaches it to the GitHub Release. It opens the hosted FocusLab site full screen and needs a network connection. See [docs/ANDROID.md](docs/ANDROID.md).
 
 ### Credits
 
