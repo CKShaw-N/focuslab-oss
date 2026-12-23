@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { HeroTrainingCard } from "@/components/training";
-import { Button, EmptyState, LoadingState, ProgressBar, StatCard } from "@/components/ui";
+import { todayHref } from "@/components/training/today-sequence";
+import { Button, EmptyState, LoadingState } from "@/components/ui";
 import { errorMessage as readableError } from "@/lib/error-message";
 import type { ModuleRepository, ModuleRepositorySnapshot } from "@/module-system";
 import { createBrowserModuleRepository, loadChildAccessSnapshot } from "@/services";
@@ -12,6 +13,19 @@ import { createDefaultChildAudience } from "./audience";
 import { ChildModuleCard, moduleIcon } from "./child-module-card";
 import { childAudienceSchema } from "./schemas";
 import { selectChildHomeModules } from "./selectors";
+import {
+  practiceStreak,
+  practiceWeek,
+  readPracticeDays,
+  restCardMessage,
+  type PracticeStreak,
+  type WeekDay,
+} from "./practice-days";
+import { buildTodayPlan, nextTodayItem, type TodayPlanInput } from "./today-plan";
+import { TodayPlan } from "./today-plan-view";
+import { countDueFlashcards } from "./due-flashcards";
+import { MyProgress } from "./my-progress";
+import { readAllModuleUsage } from "./training-usage";
 import type { ChildAudience } from "./types";
 
 export interface ChildHomeProps {
@@ -29,6 +43,12 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
   const [audience, setAudience] = useState<ChildAudience | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [parentTasks, setParentTasks] = useState<TodayPlanInput["parentTasks"]>([]);
+  const [usedMinutes, setUsedMinutes] = useState<Readonly<Record<string, number>>>({});
+  const [streak, setStreak] = useState<PracticeStreak>({ days: 0, practisedToday: false });
+  const [week, setWeek] = useState<readonly WeekDay[]>([]);
+  const [restLine, setRestLine] = useState<string | null>(null);
+  const [dueCards, setDueCards] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,18 +60,48 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
         const fallbackAudience = createDefaultChildAudience(window.innerWidth);
         const nextAudience =
           audienceInput === undefined
-            ? await loadChildAccessSnapshot().then((access) =>
-                childAudienceSchema.parse({
+            ? await loadChildAccessSnapshot().then((access) => {
+                if (!cancelled) {
+                  setParentTasks(
+                    access.tasks
+                      .filter((task) => !task.completed)
+                      .map(({ moduleId, targetMinutes, title }) => ({
+                        moduleId,
+                        targetMinutes,
+                        title,
+                      })),
+                  );
+                }
+                return childAudienceSchema.parse({
                   age: access.child.age,
                   device: fallbackAudience.device,
                   parentAllowedModuleIds: access.modulePolicies
                     .filter((policy) => policy.authorized)
                     .map((policy) => policy.moduleId),
-                }),
-              )
+                });
+              })
             : childAudienceSchema.parse(audienceInput);
         const nextSnapshot = await activeRepository.load();
         if (!cancelled) {
+          try {
+            const now = Date.now();
+            const practiceDays = readPracticeDays(window.localStorage);
+            const nextStreak = practiceStreak(practiceDays, now);
+            setStreak(nextStreak);
+            setWeek(practiceWeek(practiceDays, now));
+            setRestLine(restCardMessage(nextStreak, now));
+            void countDueFlashcards(window.localStorage, new Date(now)).then((count) => {
+              if (!cancelled) setDueCards(count);
+            });
+            const usage = readAllModuleUsage(window.localStorage, now);
+            setUsedMinutes(
+              Object.fromEntries(
+                Object.entries(usage).map(([id, entry]) => [id, entry.usedTodayMinutes]),
+              ),
+            );
+          } catch {
+            setUsedMinutes({});
+          }
           setAudience(nextAudience);
           setSnapshot(nextSnapshot);
           setError(null);
@@ -76,41 +126,53 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
     () => (snapshot && audience ? selectChildHomeModules(snapshot.modules, audience) : []),
     [audience, snapshot],
   );
-  const featuredModule = modules.find((model) => model.featured) ?? modules[0];
-  const totalModuleCount = snapshot?.modules.length ?? modules.length;
+  const plan = useMemo(
+    () =>
+      buildTodayPlan({
+        modules: modules.map((model) => ({ id: model.module.id, name: model.module.name })),
+        parentTasks,
+        usedMinutes,
+        dueCards,
+      }),
+    [dueCards, modules, parentTasks, usedMinutes],
+  );
+  const next = nextTodayItem(plan);
+  const featuredModule =
+    (next && modules.find((model) => model.module.id === next.moduleId)) ??
+    modules.find((model) => model.featured) ??
+    modules[0];
 
   return (
     <div className="child-home">
       <section className="child-home-hero" aria-labelledby="child-home-title">
-        {snapshot && !error ? (
-          <div className="child-home-status" aria-label="今日训练概况">
-            <ProgressBar label="可用训练" max={totalModuleCount} value={modules.length} />
-            <StatCard icon="check-circle" label="训练已就绪" value={modules.length} />
-            <StatCard
-              icon="target"
-              label="推荐起点"
-              value={featuredModule?.module.name ?? "待更新"}
-            />
-          </div>
+        {snapshot && !error && plan.length > 0 ? (
+          <TodayPlan plan={plan} restLine={restLine} streak={streak} week={week} />
         ) : null}
 
         <div className="child-home-workspace">
           {featuredModule ? (
             <HeroTrainingCard
               description={featuredModule.module.description ?? ""}
-              eyebrow={`欢迎来到今天的学习空间 · ${modules.length} 个训练已准备`}
-              href={featuredModule.module.route}
+              eyebrow={next ? "下一个推荐" : "今天的计划都完成了，想玩什么都可以"}
+              href={
+                next && next.moduleId === featuredModule.module.id
+                  ? todayHref(
+                      next.moduleId,
+                      plan.map((entry) => entry.moduleId),
+                    )
+                  : featuredModule.module.route
+              }
               intro="聪明训练，为你的明亮未来。"
               icon={moduleIcon(featuredModule.module.id)}
               moduleCount={modules.length}
-              supportingText="从推荐开始，或选择任意训练。入口会随家长与平台配置自动更新。"
+              supportingText="从推荐开始，或者在“全部训练”里选一个想玩的。"
               title={featuredModule.module.name}
             />
           ) : null}
 
           <div aria-labelledby="modules-title" className="child-training-map" id="training-modules">
             <div className="child-training-map__header">
-              <h2 id="modules-title">全部训练模块</h2>
+              <h2 id="modules-title">全部训练</h2>
               <p>选择一个训练，保持稳定节奏，完成今天的一小步。</p>
             </div>
             {!snapshot && !error ? (
@@ -130,18 +192,25 @@ export function ChildHome({ audience: audienceInput, repository }: ChildHomeProp
               </div>
             ) : modules.length === 0 ? (
               <EmptyState
-                description="请让家长检查模块是否启用，或稍后再来看看。"
+                description="请家长帮忙打开训练，或者稍后再来看看。"
                 title="现在没有可用的训练"
               />
             ) : (
               <div className="child-module-grid">
                 {modules.map((model) => (
-                  <ChildModuleCard key={model.module.id} model={model} />
+                  <ChildModuleCard
+                    key={model.module.id}
+                    model={{
+                      ...model,
+                      featured: model.module.id === featuredModule?.module.id,
+                    }}
+                  />
                 ))}
               </div>
             )}
           </div>
         </div>
+        {snapshot && !error ? <MyProgress /> : null}
       </section>
     </div>
   );

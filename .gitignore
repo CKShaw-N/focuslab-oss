@@ -28,6 +28,9 @@ next-env.d.ts
 # Codex working directories
 /work
 /outputs
+
+# Guardian password from the in-page first-time setup
+/.focuslab
 /tmp
 
 # Local container environment

@@ -37,14 +37,14 @@ export function useArithmeticRepository(
           setSnapshot(next);
           setError(
             next.recoveredFromInvalidStorage
-              ? "检测到损坏的口算数据，已恢复安全默认设置；原存储未被继续使用。"
+              ? "检测到损坏的心算数据，已恢复安全默认设置；原存储未被继续使用。"
               : null,
           );
         }
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(errorMessage(loadError, "无法加载口算训练数据"));
+          setError(errorMessage(loadError, "无法加载心算训练数据"));
         }
       })
       .finally(() => {
@@ -68,7 +68,7 @@ export function useArithmeticRepository(
         setSnapshot(await operation(activeRepository));
         return true;
       } catch (operationError: unknown) {
-        setError(errorMessage(operationError, "口算记录保存失败"));
+        setError(errorMessage(operationError, "心算记录保存失败"));
         return false;
       } finally {
         setBusy(false);

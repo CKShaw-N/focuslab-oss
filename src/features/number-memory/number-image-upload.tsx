@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Button, ConfirmDialog } from "@/components/ui";
+import { Button, ConfirmDialog, Icon } from "@/components/ui";
 import { prepareNumberImage, writeNumberImage } from "@/services/number-memory/local-number-images";
 import { useNumberImage } from "./use-number-image";
 import { errorMessage } from "@/lib/error-message";
@@ -31,36 +31,39 @@ export function NumberImageUpload({ number }: { readonly number: number }) {
   };
   return (
     <div className="number-image-upload">
-      <label className="field">
-        <span>上传本地编码图片</span>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={busy}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            if (file) {
-              const input = event.currentTarget;
-              void save(file).finally(() => {
-                input.value = "";
-              });
-            }
-          }}
-        />
-      </label>
-      <p>
-        JPEG / PNG / WebP，最多 5
-        MiB。上传即保存并优先用于训练；文字和图片分别保存。仅当前浏览器可用，现有 JSON
-        导出不包含本地图片。
+      <div className="number-image-upload__row">
+        <label className="file-button">
+          <Icon name="image" />
+          <span>{image.url ? "换一张图片" : "上传自己的图片"}</span>
+          <input
+            aria-label="上传本地编码图片"
+            className="file-button__input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              if (file) {
+                const input = event.currentTarget;
+                void save(file).finally(() => {
+                  input.value = "";
+                });
+              }
+            }}
+          />
+        </label>
+        {image.url ? (
+          <Button variant="quiet" size="sm" disabled={busy} onClick={() => setConfirm(true)}>
+            移除本地图片
+          </Button>
+        ) : null}
+      </div>
+      <p className="number-image-upload__hint">
+        JPEG、PNG 或 WebP，5 MB 以内。图片只存在这台设备上，训练时会优先显示。
       </p>
       {busy ? <p role="status">正在处理图片…</p> : null}
       {message ? <p role="status">{message}</p> : null}
       {error || image.error ? <p role="alert">{error || image.error}</p> : null}
-      {image.url ? (
-        <Button variant="secondary" disabled={busy} onClick={() => setConfirm(true)}>
-          移除本地图片
-        </Button>
-      ) : null}
       <ConfirmDialog
         isOpen={confirm}
         title="移除本地图片？"

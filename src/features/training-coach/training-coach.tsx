@@ -48,7 +48,28 @@ export function TrainingCoach({
 }: TrainingCoachProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [card, setCard] = useState<CoachCard | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const toastTimer = useRef<number | null>(null);
+
+  // A card goes into the page's coach slot (under the result screen) when there is
+  // one, so it never sits over a button the child wants to press.
+  useEffect(() => {
+    if (!card) return undefined;
+    let frame = 0;
+    let tries = 0;
+    const find = () => {
+      const slots = document.querySelectorAll<HTMLElement>("[data-coach-slot]");
+      const found = slots.item(slots.length - 1) ?? null;
+      if (found || tries >= 10) {
+        setSlot(found);
+        return;
+      }
+      tries += 1;
+      frame = window.requestAnimationFrame(find);
+    };
+    frame = window.requestAnimationFrame(find);
+    return () => window.cancelAnimationFrame(frame);
+  }, [card]);
 
   const handle = useCallback(
     (event: TrainingEvent) => {
@@ -90,66 +111,76 @@ export function TrainingCoach({
   if (!toast && !card) return null;
   // In real fullscreen only the fullscreen element is visible, so show the coach inside it.
   const host = document.fullscreenElement ?? document.body;
+  const inline = card !== null && slot !== null && slot.isConnected && !document.fullscreenElement;
 
-  return createPortal(
-    <div className="training-coach">
-      {toast && !card ? (
-        <p aria-live="polite" className="training-coach-toast" role="status">
-          {toast}
-        </p>
+  const cardView = card ? (
+    <section
+      aria-label="训练小助手"
+      aria-live="polite"
+      className="training-coach-card"
+      data-kind={card.kind}
+    >
+      <strong className="training-coach-card__title">{card.title}</strong>
+      {card.kind === "fact" ? <p>{card.fact.text}</p> : null}
+      {card.kind === "break" ? (
+        <>
+          <p>{card.body}</p>
+          {card.tip ? <p className="training-coach-card__tip">{card.tip}</p> : null}
+        </>
       ) : null}
-      {card ? (
-        <section
-          aria-label="训练小助手"
-          aria-live="polite"
-          className="training-coach-card"
-          data-kind={card.kind}
-        >
-          <strong className="training-coach-card__title">{card.title}</strong>
-          {card.kind === "fact" ? <p>{card.fact.text}</p> : null}
-          {card.kind === "break" ? (
-            <>
-              <p>{card.body}</p>
-              {card.tip ? <p className="training-coach-card__tip">{card.tip}</p> : null}
-            </>
-          ) : null}
-          {card.kind === "rotate" ? <p>{card.body}</p> : null}
-          <div className="training-coach-card__actions">
-            {card.kind === "break" ? (
-              <>
-                <Link className="button button--primary button--sm" href="/child">
-                  去休息一下
-                </Link>
-                <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
-                  再练一会儿
-                </Button>
-              </>
-            ) : null}
-            {card.kind === "rotate" ? (
-              <>
-                {card.targets.map((target) => (
-                  <Link
-                    className="button button--primary button--sm"
-                    href={target.route}
-                    key={target.id}
-                  >
-                    去{target.name}
-                  </Link>
-                ))}
-                <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
-                  继续现在的训练
-                </Button>
-              </>
-            ) : null}
-            {card.kind === "fact" ? (
-              <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
-                知道啦
-              </Button>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-    </div>,
-    host,
+      {card.kind === "rotate" ? <p>{card.body}</p> : null}
+      <div className="training-coach-card__actions">
+        {card.kind === "break" ? (
+          <>
+            <Link className="button button--primary button--sm" href="/child">
+              去休息一下
+            </Link>
+            <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
+              再练一会儿
+            </Button>
+          </>
+        ) : null}
+        {card.kind === "rotate" ? (
+          <>
+            {card.targets.map((target) => (
+              <Link
+                className="button button--primary button--sm"
+                href={target.route}
+                key={target.id}
+              >
+                去{target.name}
+              </Link>
+            ))}
+            <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
+              继续现在的训练
+            </Button>
+          </>
+        ) : null}
+        {card.kind === "fact" ? (
+          <Button size="sm" variant="secondary" onClick={() => setCard(null)}>
+            知道啦
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  ) : null;
+
+  return (
+    <>
+      {inline ? createPortal(cardView, slot) : null}
+      {(toast && !card) || (card && !inline)
+        ? createPortal(
+            <div className="training-coach">
+              {toast && !card ? (
+                <p aria-live="polite" className="training-coach-toast" role="status">
+                  {toast}
+                </p>
+              ) : null}
+              {inline ? null : cardView}
+            </div>,
+            host,
+          )
+        : null}
+    </>
   );
 }

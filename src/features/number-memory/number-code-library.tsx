@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog } from "@/components/ui";
+import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Icon } from "@/components/ui";
 import { formatNumberCode, type NumberCodeRepositorySnapshot } from "@/modules/number-memory";
 
 import { NumberCodeEditor } from "./number-code-editor";
@@ -35,6 +35,16 @@ export function NumberCodeLibrary({
 
   if (!selectedCode) return null;
 
+  // On a phone the detail card sits above the 0–99 table, so bring it into view after a tap.
+  function showDetailOnPhone() {
+    if (typeof window === "undefined" || !window.matchMedia?.("(max-width: 48rem)").matches) return;
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector(".number-code-library__detail-panel")
+        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    });
+  }
+
   return (
     <div className="number-code-library">
       <div className="number-code-library__workspace">
@@ -55,7 +65,10 @@ export function NumberCodeLibrary({
                     data-custom={code.source === "custom"}
                     key={code.number}
                     type="button"
-                    onClick={() => setSelectedNumber(code.number)}
+                    onClick={() => {
+                      setSelectedNumber(code.number);
+                      showDetailOnPhone();
+                    }}
                   >
                     {formatNumberCode(code.number)}
                   </button>
@@ -106,26 +119,30 @@ export function NumberCodeLibrary({
                     </Button>
                   ) : null}
                   {snapshot.overrides.length > 0 ? (
-                    <Button variant="ghost" onClick={() => setRestoreTarget("all")}>
+                    <Button variant="quiet" onClick={() => setRestoreTarget("all")}>
                       恢复全部默认编码
                     </Button>
                   ) : null}
                 </div>
               </div>
             </div>
+            <NumberImageUpload key={selectedCode.number} number={selectedCode.number} />
           </CardBody>
         </Card>
       </div>
 
-      <NumberImageUpload key={selectedCode.number} number={selectedCode.number} />
-      <NumberImageBackupPanel actions={actions} />
-
-      <Card>
-        <CardHeader>
-          <h2>JSON 导入与导出</h2>
-          <p>只迁移用户自定义编码；系统默认编码由当前版本提供。</p>
-        </CardHeader>
-        <CardBody>
+      <details className="backup-drawer training-card">
+        <summary>
+          <span>
+            <strong>备份与迁移</strong>
+            <span>编码和上传的图片只存在这台设备上，换设备或清理浏览器前先备份。</span>
+          </span>
+          <Icon name="arrow-down" />
+        </summary>
+        <NumberImageBackupPanel actions={actions} />
+        <section aria-label="JSON 导入与导出" className="backup-drawer__section">
+          <h3>用 JSON 文本迁移文字编码</h3>
+          <p>只包含自己改过的文字编码，不含图片；系统默认编码不用迁移。</p>
           <div className="number-code-transfer">
             <label className="field">
               <span className="field__label">导入 JSON</span>
@@ -159,8 +176,8 @@ export function NumberCodeLibrary({
               生成导出 JSON
             </Button>
           </div>
-        </CardBody>
-      </Card>
+        </section>
+      </details>
 
       {editing ? (
         <NumberCodeEditor

@@ -27,13 +27,11 @@ test("course manager previews, merges, backs up and deletes without clearing his
     lessons: [lesson],
   };
   const upload = async (value: unknown) =>
-    manager
-      .getByLabel("导入语言课程备份")
-      .setInputFiles({
-        name: "courses.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(value)),
-      });
+    manager.getByLabel("导入语言课程备份").setInputFiles({
+      name: "courses.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
   await upload(backup);
   await expect(manager.getByText("将新增 1 个，跳过 0 个。")).toBeVisible();
   expect(

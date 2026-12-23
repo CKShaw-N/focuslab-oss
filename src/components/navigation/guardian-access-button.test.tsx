@@ -8,6 +8,24 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 import { GuardianAccessButton } from "./guardian-access-button";
 
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    headers: { "content-type": "application/json" },
+    status,
+  });
+}
+
+/** Answers the first-time setup check, and passes every other call to `rest`. */
+function withSetup(
+  status: "needed" | "done",
+  rest: (url: string) => Promise<Response> = () => Promise.resolve(json({})),
+) {
+  return vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    return url === "/api/guardian-setup" ? Promise.resolve(json({ status })) : rest(url);
+  });
+}
+
 describe("GuardianAccessButton", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -17,7 +35,7 @@ describe("GuardianAccessButton", () => {
 
   it("keeps the protected entry compact and validates password input", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn();
+    const fetchMock = withSetup("done");
     vi.stubGlobal("fetch", fetchMock);
     render(<GuardianAccessButton />);
 
@@ -27,17 +45,12 @@ describe("GuardianAccessButton", () => {
     await user.click(screen.getByRole("button", { name: "验证并进入" }));
 
     expect(screen.getByText("密码至少需要 8 个字符")).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/guardian-session", expect.anything());
   });
 
   it("enters the unified guardian center after server verification", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ authenticated: true }), {
-          headers: { "content-type": "application/json" },
-          status: 200,
-        }),
-      );
+    const fetchMock = withSetup("done", () => Promise.resolve(json({ authenticated: true })));
     vi.stubGlobal("fetch", fetchMock);
     render(<GuardianAccessButton />);
 
@@ -58,6 +71,7 @@ describe("GuardianAccessButton", () => {
 
   it("shows an owner-only password reset guide without exposing the old password", async () => {
     const user = userEvent.setup();
+    vi.stubGlobal("fetch", withSetup("done"));
     render(<GuardianAccessButton />);
 
     await user.click(screen.getByRole("button", { name: "打开监护人入口" }));
@@ -75,12 +89,7 @@ describe("GuardianAccessButton", () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ accepted: true }), {
-          headers: { "content-type": "application/json" },
-          status: 200,
-        }),
-      ),
+      withSetup("done", () => Promise.resolve(json({ accepted: true }))),
     );
     render(<GuardianAccessButton />);
 
@@ -92,5 +101,17 @@ describe("GuardianAccessButton", () => {
     expect(
       await screen.findByText("如果该邮箱已关联监护人账户，重置邮件将很快送达。"),
     ).toBeInTheDocument();
+  });
+
+  it("sends a home install with no password yet to the step-by-step setup", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", withSetup("needed"));
+    render(<GuardianAccessButton />);
+
+    await user.click(screen.getByRole("button", { name: "打开监护人入口" }));
+    const setup = await screen.findByRole("link", { name: "一步步设置监护密码" });
+    expect(setup).toHaveAttribute("href", "/setup");
+    // Signing in with an email account or an existing password still works next to it.
+    expect(screen.getByLabelText("监护人密码")).toBeInTheDocument();
   });
 });

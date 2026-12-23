@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFold } from "./support/focus";
 
 test("edited AI course preserves original reply and becomes a playable four-item course", async ({
   page,
@@ -58,5 +59,6 @@ test("edited AI course preserves original reply and becomes a playable four-item
   await expect(page.getByText("答对 4 / 4 题")).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   await page.reload();
+  await openFold(page, "最近学习记录");
   await expect(page.getByText(/我的四词课程 · 4\/4 题/)).toBeVisible();
 });

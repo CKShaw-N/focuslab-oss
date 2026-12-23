@@ -6,6 +6,7 @@ import type { ParentControlRepository } from "@/services";
 
 import { useParentControlSnapshot } from "./use-parent-control-snapshot";
 import { LocalLearningReports } from "./local-learning-reports";
+import { SchulteRhythmReport } from "./schulte-rhythm-report";
 
 export interface ParentReportsProps {
   readonly repository?: ParentControlRepository;
@@ -73,6 +74,7 @@ export function ParentReports({ repository }: ParentReportsProps) {
       <p className="parent-report-note">
         任务与权限按当前儿童展示；下方学习记录来自此浏览器，尚未与儿童账号关联。
       </p>
+      <SchulteRhythmReport />
       <LocalLearningReports />
     </div>
   );

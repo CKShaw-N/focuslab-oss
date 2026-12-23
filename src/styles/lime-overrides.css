@@ -71,11 +71,18 @@
 .admin-module-summary .card:hover,
 .module-management-card:hover,
 .flashcard-deck-item:hover,
-.number-code-grid__item:hover,
-.number-choice-option:hover:not(:disabled) {
+.number-code-grid__item:hover {
   border-color: var(--color-primary-border);
   background: var(--color-primary-soft);
   box-shadow: none;
+}
+
+@media (hover: hover) {
+  .number-choice-option:hover:not(:disabled) {
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-soft);
+    box-shadow: none;
+  }
 }
 
 .module-management-card__icon,
@@ -260,10 +267,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.schulte-grid__cell:hover:not(:disabled),
 .schulte-grid__cell:focus-visible {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
+}
+
+/* 触屏上点过的格子会一直停在悬停样式，看起来像选中了，所以悬停效果只给鼠标。 */
+@media (hover: hover) {
+  .schulte-grid__cell:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
 }
 
 .schulte-grid__cell[data-completed="true"] {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { loadNotes, saveNote, permanentlyDeleteNote, type Note } from "./store";
 import { NotebookBackup } from "./notebook-backup";
 import { updateTimer } from "@/features/pomodoro/timer-store";
@@ -105,7 +105,7 @@ function Editor({
         value={draft.category}
         onChange={(event) => edit({ category: event.target.value })}
       />
-      <label>
+      <label className="notebook-important">
         <input
           type="checkbox"
           checked={draft.important}
@@ -282,9 +282,12 @@ export function Notebook() {
         <header className="notebook-header">
           <h1>笔记</h1>
           <details className="notebook-more">
-            <summary>更多与备份</summary>
+            <summary>
+              <Icon name="floppy-disk" />
+              更多与备份
+            </summary>
             <p>
-              纯文本自动保存，仅本浏览器可用。未保存时请勿切换页面；保存失败可复制正文备份。请定期导出备份，清除浏览器数据会丢失本地笔记。不含云同步。
+              笔记会自动保存，只存在这台设备的浏览器里，没有云同步。清理浏览器数据前，请先导出备份。
             </p>
             {!dirty ? <Link href="/child">返回学习首页</Link> : <p>请等待保存成功后再离开。</p>}
             <NotebookBackup
@@ -337,10 +340,13 @@ export function Notebook() {
                 {trash ? "返回笔记列表" : "回收站"}
               </Button>
             </div>
-            <label>
-              搜索笔记
+            <label className="training-search">
+              <span className="sr-only">搜索笔记</span>
+              <Icon name="magnifying-glass" />
               <input
                 className="input"
+                placeholder="搜索笔记"
+                type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -426,7 +432,11 @@ export function Notebook() {
                 )}
               </div>
             ) : (
-              <p>{ready ? "选择或新建一条笔记" : "正在读取笔记…"}</p>
+              <div className="workspace-empty">
+                <Icon name="book-open-text" size="xl" />
+                <h2>{ready ? "选择或新建一条笔记" : "正在读取笔记…"}</h2>
+                {ready ? <p>记下想法、背诵内容或专注小结，打字时会自动保存。</p> : null}
+              </div>
             )}
           </div>
         </div>

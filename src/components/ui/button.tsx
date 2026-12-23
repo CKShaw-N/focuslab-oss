@@ -3,7 +3,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { classNames } from "@/lib/class-names";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  readonly variant?: "primary" | "secondary" | "ghost" | "danger";
+  readonly variant?: "primary" | "secondary" | "ghost" | "quiet" | "danger";
   readonly size?: "sm" | "md" | "lg";
   readonly isLoading?: boolean;
 }

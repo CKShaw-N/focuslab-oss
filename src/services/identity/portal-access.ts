@@ -15,4 +15,3 @@ export async function canAccessPortalSession(requiredRole: PortalRole): Promise<
   if (await isProductionGuardianAuthenticated()) return true;
   return isGuardianAuthenticated();
 }
-

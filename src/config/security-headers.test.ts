@@ -9,7 +9,7 @@ function toHeaderMap(environment: unknown): Map<string, string> {
 describe("security headers", () => {
   it("allows external HTTPS only in the explicit direct-chat policy", () => {
     expect(toHeaderMap("production").get("Content-Security-Policy")).toContain(
-      "connect-src 'self';",
+      "connect-src 'self' https://nominatim.openstreetmap.org https://tiles.openfreemap.org;",
     );
     const policy = createSecurityHeaders("production", true).find(
       (h) => h.key === "Content-Security-Policy",

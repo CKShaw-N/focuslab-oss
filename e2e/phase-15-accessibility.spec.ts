@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test("mobile navigation and theme controls retain names and touch targets", async ({ page }) => {
   await page.goto("/child");
 
-  for (const name of ["聚焦轨道", "性能矩阵"] as const) {
+  for (const name of ["宽松版", "紧凑版"] as const) {
     const option = page.getByRole("radio", { name });
     await expect(option).toBeVisible();
     const bounds = await option.boundingBox();
@@ -32,7 +32,8 @@ test("mobile navigation and theme controls retain names and touch targets", asyn
 test("mobile Schulte controls keep readable labels and stable action rows", async ({ page }) => {
   await page.goto("/child/modules/schulte-grid");
 
-  const actions = page.locator(".schulte-trainer__actions .button");
+  // The start button on its own row, the two quiet options side by side under it.
+  const actions = page.locator(".schulte-trainer__toolbar .button");
   await expect(actions).toHaveCount(3);
   const layouts = await actions.evaluateAll((buttons) =>
     buttons.map((button) => {

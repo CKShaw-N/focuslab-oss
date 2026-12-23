@@ -31,7 +31,5 @@ test("guardian account page shows and renews only the current device session", a
   await expect(page.getByText("parent@example.com")).toBeVisible();
   await expect(page.getByText("已启用")).toBeVisible();
   await page.getByRole("button", { name: "检查并续期" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "正式会话已安全续期" }),
-  ).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "正式会话已安全续期" })).toBeVisible();
 });

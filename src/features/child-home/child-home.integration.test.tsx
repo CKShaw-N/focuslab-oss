@@ -101,7 +101,7 @@ describe("ChildHome repository integration", () => {
     );
 
     expect(await screen.findByRole("heading", { name: "心算训练" })).toBeInTheDocument();
-    expect(screen.getByText(/此模块尚未开放训练内容/)).toBeInTheDocument();
+    expect(screen.getByText(/这个训练还在准备中/)).toBeInTheDocument();
     expect(screen.getByText("开发中 · 尚未开放")).toBeInTheDocument();
   });
 

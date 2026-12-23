@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 
-import { Badge, Button, Card, CardBody, Input, LoadingState } from "@/components/ui";
+import { FocusBar, FocusDrawer, TrainingPageHeader } from "@/components/training";
+import { Badge, Button, Card, CardBody, Icon, Input, LoadingState } from "@/components/ui";
 import {
   arithmeticAnswerInputSchema,
   createArithmeticDifficultyState,
@@ -407,7 +407,7 @@ export function ArithmeticTrainer({
         {error}
       </p>
     ) : (
-      <LoadingState label="正在准备口算训练" />
+      <LoadingState label="正在准备心算训练" />
     );
   }
 
@@ -453,41 +453,74 @@ export function ArithmeticTrainer({
   const view = (
     <section
       aria-labelledby="arithmetic-title"
-      className="arithmetic-app"
+      className="arithmetic-app training-page"
       ref={surfaceRef}
       tabIndex={-1}
       data-focus-mode={focusMode ? "true" : "false"}
       role={focusMode ? "dialog" : undefined}
       aria-modal={focusMode ? true : undefined}
     >
-      <header className="arithmetic-header" hidden={focusMode}>
-        <div>
-          <Badge tone="primary">自适应练习</Badge>
-          <h1 id={focusMode ? undefined : "arithmetic-title"}>口算训练</h1>
-          <p>准确作答、理解错因，再逐步提升速度与难度。</p>
-        </div>
-        <Link className="button button--secondary button--md" href="/child">
-          返回学习首页
-        </Link>
-      </header>
+      <TrainingPageHeader
+        description="先算准，再弄懂错在哪，然后一点点提高速度和难度。"
+        eyebrow="自适应练习"
+        hidden={focusMode}
+        icon="calculator"
+        title="心算训练"
+        {...(focusMode ? {} : { titleId: "arithmetic-title" })}
+      />
       {focusMode ? (
-        <div className="arithmetic-focus-bar">
-          <h1 id="arithmetic-title">口算专注训练</h1>
+        <FocusBar
+          summary={
+            current && settings && difficulty ? (
+              <>
+                <span className="focus-bar__key">
+                  {current.retry ? (
+                    <>
+                      重练{" "}
+                      <strong>
+                        {Math.max(1, wrongQuestions.length - retryQueue.length + 1)}/
+                        {wrongQuestions.length}
+                      </strong>
+                    </>
+                  ) : (
+                    <>
+                      第{" "}
+                      <strong>
+                        {Math.min(baseAnswered + 1, settings.questionCount)}/
+                        {settings.questionCount}
+                      </strong>{" "}
+                      题
+                    </>
+                  )}
+                </span>
+                {remainingSeconds === null ? null : (
+                  <span>
+                    剩 <strong>{remainingSeconds}</strong> 秒
+                  </span>
+                )}
+                <span>难度 {difficulty.level}/5</span>
+              </>
+            ) : null
+          }
+          title="心算专注训练"
+          titleId="arithmetic-title"
+        >
           <Button variant="secondary" disabled={draftConflict} onClick={pauseAndReturn}>
+            <Icon name="pause" />
             暂停并返回设置
           </Button>
-        </div>
+        </FocusBar>
       ) : null}
       {error ? (
         <p className="arithmetic-message arithmetic-message--error" role="alert">
           {error}
         </p>
       ) : null}
-      {draftMessage ? <p>{draftMessage}</p> : null}
+      {draftMessage ? <p className={focusMode ? "sr-only" : undefined}>{draftMessage}</p> : null}
       {draftConflict ? (
         <Card>
           <CardBody>
-            <h2>另一个页面已更改口算进度</h2>
+            <h2>另一个页面已更改心算进度</h2>
             <p role="alert">
               此页已暂停，不会继续覆盖或清除另一页的草稿。请先复制下面的笔记，再刷新本页以读取最新进度；未保存的作答不会合并。
             </p>
@@ -496,7 +529,7 @@ export function ArithmeticTrainer({
           </CardBody>
         </Card>
       ) : null}
-      <fieldset disabled={draftConflict} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+      <fieldset className="training-stack" disabled={draftConflict}>
         {saveFailed && difficulty ? (
           <div role="alert">
             成绩保存失败，请保持页面打开并重试。
@@ -556,7 +589,7 @@ export function ArithmeticTrainer({
             {savedDraft ? (
               <Card>
                 <CardBody>
-                  <h2>发现未完成的口算训练</h2>
+                  <h2>发现未完成的心算训练</h2>
                   <p>可恢复题目、已提交答案和草稿。离开页面期间暂停计时，恢复后当前题重新计时。</p>
                   <Button onClick={resume}>恢复上次训练</Button>
                   <Button
@@ -582,41 +615,25 @@ export function ArithmeticTrainer({
               recordCount={snapshot.records.length}
               onStart={start}
             />
-            <Card>
-              <CardBody>
-                <h2>错题强化</h2>
-                <p>历史训练中还有 {unresolved.size} 道错题待巩固。答对后移出待巩固列表。</p>
+            {unresolved.size > 0 ? (
+              <section className="training-row" aria-labelledby="arithmetic-reinforce-title">
+                <div>
+                  <h2 id="arithmetic-reinforce-title">错题强化</h2>
+                  <p>还有 {unresolved.size} 道错题待巩固，答对后会移出列表。</p>
+                </div>
                 <Button
-                  disabled={busy || Boolean(savedDraft) || draftBlocked || unresolved.size === 0}
+                  variant="secondary"
+                  disabled={busy || Boolean(savedDraft) || draftBlocked}
                   onClick={reinforce}
                 >
                   开始错题强化
                 </Button>
-              </CardBody>
-            </Card>
+              </section>
+            ) : null}
           </>
         ) : null}
         {phase === "training" && current && settings && difficulty ? (
           <div className="arithmetic-training">
-            <div className="arithmetic-training__meta">
-              {current.retry ? (
-                <span>
-                  错题重练 {Math.max(1, wrongQuestions.length - retryQueue.length + 1)} /{" "}
-                  {wrongQuestions.length} 题
-                </span>
-              ) : (
-                <span>
-                  第 {Math.min(baseAnswered + 1, settings.questionCount)} / {settings.questionCount}{" "}
-                  题
-                </span>
-              )}
-              <span>难度 {difficulty.level}/5</span>
-              {remainingSeconds === null ? (
-                <span>不限时</span>
-              ) : (
-                <span>剩余 {remainingSeconds} 秒</span>
-              )}
-            </div>
             <div className="arithmetic-workspace">
               <Card className="arithmetic-question-card">
                 <CardBody>
@@ -634,6 +651,7 @@ export function ArithmeticTrainer({
                       // iOS numeric keyboards have no minus key, so allow the full keyboard when negatives are possible.
                       inputMode={settings.allowNegativeResults ? "text" : "numeric"}
                       label="你的答案"
+                      placeholder="写下答案"
                       value={value}
                       onChange={(event) => setValue(event.target.value)}
                     />
@@ -654,26 +672,32 @@ export function ArithmeticTrainer({
                       </p>
                     ) : null}
                     <Button size="lg" type="submit">
-                      提交答案（Enter）
+                      提交答案<span className="keyboard-hint">（Enter）</span>
                     </Button>
                   </form>
                 </CardBody>
               </Card>
-              <aside className="arithmetic-notes" aria-label="口算草稿">
-                <label htmlFor="arithmetic-note">草稿笔记</label>
-                <p>换题保留草稿；输入后自动保存本机进度，完成整轮后保存成绩。</p>
-                <textarea
-                  id="arithmetic-note"
-                  maxLength={2000}
-                  rows={8}
-                  value={note}
-                  placeholder="例如：25 × 25，先算 25 × 20 = 500"
-                  onChange={(event) => setNote(event.target.value)}
-                />
-                <span>{note.length}/2000</span>
-                <Button variant="secondary" onClick={() => setNote("")}>
-                  清空草稿
-                </Button>
+              <aside className="arithmetic-notes" aria-label="心算草稿">
+                <FocusDrawer
+                  defaultOpen={note.length > 0}
+                  label={note ? `草稿（${note.length} 字）` : "草稿"}
+                >
+                  <label htmlFor="arithmetic-note">草稿笔记</label>
+                  <textarea
+                    id="arithmetic-note"
+                    maxLength={2000}
+                    rows={6}
+                    value={note}
+                    placeholder="例如：25 × 25，先算 25 × 20 = 500"
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                  <div className="arithmetic-notes__foot">
+                    <span>换题会保留草稿</span>
+                    <Button size="sm" variant="quiet" onClick={() => setNote("")}>
+                      清空草稿
+                    </Button>
+                  </div>
+                </FocusDrawer>
               </aside>
             </div>
           </div>

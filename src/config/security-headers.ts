@@ -7,6 +7,30 @@ export interface SecurityHeader {
   readonly value: string;
 }
 
+/**
+ * The street-map memory palace searches place names with OpenStreetMap's Nominatim and loads
+ * its vector map from OpenFreeMap (or the providers in NEXT_PUBLIC_*). Only those origins are
+ * added for normal pages.
+ */
+function httpsOrigin(value: string | undefined, fallback: string): string {
+  try {
+    const url = new URL(value || fallback);
+    return url.protocol === "https:" ? url.origin : fallback;
+  } catch {
+    return fallback;
+  }
+}
+/** The geocoder plus the vector map style server (OpenFreeMap by default), which MapLibre fetches. */
+function mapOrigins(): string {
+  const geocoder = httpsOrigin(
+    process.env.NEXT_PUBLIC_GEOCODER_URL,
+    "https://nominatim.openstreetmap.org",
+  );
+  const style = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
+  if (style === "none") return geocoder;
+  return `${geocoder} ${httpsOrigin(style, "https://tiles.openfreemap.org")}`;
+}
+
 export function createSecurityHeaders(
   nodeEnvironmentInput: unknown,
   directChat = false,
@@ -20,12 +44,12 @@ export function createSecurityHeaders(
     [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${developmentScriptSource}`,
-      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-      "font-src 'self' data: https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
       "img-src 'self' data: https:",
       directChat
         ? `connect-src 'self' https:${nodeEnvironment === "development" ? " http://localhost:* http://127.0.0.1:* http://[::1]:*" : ""}`
-        : "connect-src 'self'",
+        : `connect-src 'self' ${mapOrigins()}`,
       // Film-clip listening streams openly licensed clips from Wikimedia Commons.
       "media-src 'self' https://upload.wikimedia.org",
       "worker-src 'self' blob:",

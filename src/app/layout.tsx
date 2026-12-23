@@ -2,7 +2,13 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { VisualThemeProvider } from "@/components/theme";
+import { OfflineNotice, ServiceWorkerRegistration } from "@/features/connectivity";
 import { PomodoroWidget } from "@/features/pomodoro/pomodoro-widget";
+import { AndroidAppMarker } from "@/features/support";
+
+// Icon fonts ship with the app, so icons still show offline or where the CDN is slow.
+import "@phosphor-icons/web/regular/style.css";
+import "@phosphor-icons/web/fill/style.css";
 
 import "./globals.css";
 
@@ -12,6 +18,9 @@ export const metadata: Metadata = {
     template: "%s｜专注成长",
   },
   description: "面向儿童、家长与平台管理者的专注力、记忆与学习训练平台。",
+  applicationName: "专注成长",
+  appleWebApp: { capable: true, title: "专注成长", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -23,18 +32,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html data-theme="focus-rail" lang="zh-CN" suppressHydrationWarning>
-      <head>
-        <link
-          href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css"
-          rel="stylesheet"
-          type="text/css"
-        />
-        <link
-          href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css"
-          rel="stylesheet"
-          type="text/css"
-        />
-      </head>
       <body>
         <VisualThemeProvider>
           <a className="skip-link" href="#main-content">
@@ -42,6 +39,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           </a>
           {children}
           <PomodoroWidget />
+          <OfflineNotice />
+          <AndroidAppMarker />
+          <ServiceWorkerRegistration enabled={process.env.NODE_ENV === "production"} />
         </VisualThemeProvider>
       </body>
     </html>

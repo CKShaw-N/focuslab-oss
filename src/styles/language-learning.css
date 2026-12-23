@@ -1,8 +1,46 @@
 .language-app {
-  width: min(100%, 64rem);
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2rem);
   color: var(--color-ink);
+}
+.language-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-5);
+}
+.language-launch {
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: space-between;
+}
+.language-launch__body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.language-launch .training-launch__start,
+.language-launch [role="status"] {
+  grid-column: 1 / -1;
+}
+.language-launch .language-art {
+  width: clamp(7rem, 17vw, 13rem);
+  align-self: start;
+}
+.language-picker,
+.language-movie {
+  align-content: start;
+}
+.language-movie .button {
+  justify-self: start;
+}
+.language-history {
+  margin-top: 0;
+}
+@media (max-width: 56rem) {
+  .language-home {
+    grid-template-columns: 1fr;
+  }
+  .language-launch {
+    grid-row: auto;
+  }
 }
 .language-header {
   display: flex;

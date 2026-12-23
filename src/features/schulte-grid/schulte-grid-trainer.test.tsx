@@ -56,7 +56,7 @@ describe("SchulteGridTrainer", () => {
           act(() => {
             vi.advanceTimersByTime(100);
           });
-          expect(screen.getByText("901.0 秒")).toBeVisible();
+          expect(screen.getAllByText("901.0 秒")[0]).toBeVisible();
         }
       } finally {
         vi.useRealTimers();
@@ -80,7 +80,7 @@ describe("SchulteGridTrainer", () => {
       target: { value: "arithmetic-add-subtract" },
     });
     expect(screen.getByLabelText("方格尺寸")).toHaveValue("3");
-    expect(screen.getByRole("option", { name: "5×5" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "5×5", hidden: true })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "开始训练" }));
     expect(screen.getByRole("dialog")).toHaveAttribute("data-arithmetic", "true");
     for (let answer = 1; answer <= 9; answer++) {
@@ -88,8 +88,7 @@ describe("SchulteGridTrainer", () => {
       const label = answer === 1 ? "2−1" : `1+${answer - 1}`;
       fireEvent.click(screen.getByRole("button", { name: `算式 ${label}` }));
     }
-    fireEvent.click(screen.getByRole("button", { name: "保存本次训练" }));
-    await screen.findByRole("button", { name: "训练已保存" });
+    await screen.findByText("成绩已自动保存");
     expect((await repository.load()).records[0]).toMatchObject({
       mode: "arithmetic-add-subtract",
       gridSize: 3,
@@ -101,14 +100,18 @@ describe("SchulteGridTrainer", () => {
     const repository = createRepository();
     await repository.saveSettings({ enabledSizes: [5], enabledModes: SCHULTE_TRAINING_MODES });
     render(<SchulteGridTrainer repository={repository} random={() => 0} />);
-    expect(await screen.findByRole("option", { name: "算术·加减运算" })).toBeDisabled();
+    expect(
+      await screen.findByRole("option", { name: "算术·加减运算", hidden: true }),
+    ).toBeDisabled();
   });
 
   it("does not silently enable new modes in existing settings", async () => {
     const repository = createRepository();
     await repository.saveSettings({ enabledSizes: [3], enabledModes: ["standard-sequence"] });
     render(<SchulteGridTrainer repository={repository} random={() => 0} />);
-    expect(await screen.findByRole("option", { name: "算术·加减运算" })).toBeDisabled();
+    expect(
+      await screen.findByRole("option", { name: "算术·加减运算", hidden: true }),
+    ).toBeDisabled();
     expect((await repository.load()).settings.enabledModes).toEqual(["standard-sequence"]);
   });
 
@@ -120,7 +123,7 @@ describe("SchulteGridTrainer", () => {
     });
     render(<SchulteGridTrainer repository={repository} random={() => 0} />);
 
-    expect(await screen.findByRole("option", { name: "15×15" })).toBeDisabled();
+    expect(await screen.findByRole("option", { name: "15×15", hidden: true })).toBeDisabled();
   });
 
   it("renders all 225 cells for an enabled 15×15 grid", async () => {
@@ -130,7 +133,7 @@ describe("SchulteGridTrainer", () => {
 
     const grid = await screen.findByRole("group", { name: "15乘15舒尔特方格" });
     expect(within(grid).getAllByRole("button")).toHaveLength(225);
-    expect(screen.getByRole("option", { name: "15×15" })).toBeEnabled();
+    expect(screen.getByRole("option", { name: "15×15", hidden: true })).toBeEnabled();
   });
 
   it("supports keyboard selection, reset, completion, and saving", async () => {
@@ -165,12 +168,10 @@ describe("SchulteGridTrainer", () => {
       await user.click(screen.getByRole("button", { name: `数字 ${value}` }));
     }
 
-    expect(screen.getByRole("heading", { name: "本次结果" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "训练节奏分析" })).toBeInTheDocument();
-    expect(screen.getByText(/不构成医学或健康诊断/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "保存本次训练" }));
+    expect(screen.getByRole("heading", { name: "做完啦！" })).toBeInTheDocument();
+    expect(screen.getByText(/成长报告/)).toBeInTheDocument();
 
-    expect(await screen.findByRole("button", { name: "训练已保存" })).toBeDisabled();
+    expect(await screen.findByText("成绩已自动保存")).toBeInTheDocument();
     const snapshot = await repository.load();
     expect(snapshot.records).toHaveLength(1);
     expect(snapshot.records[0]).toMatchObject({ id: "saved-record", accuracy: 100 });
@@ -203,6 +204,8 @@ describe("SchulteGridTrainer", () => {
     expect(firstCell).toBeDisabled();
     expect(firstCell).not.toHaveAttribute("data-completed");
 
+    // During a round the switch waits behind the focus bar's handle.
+    await user.click(screen.getByRole("button", { name: "显示控制按钮" }));
     await user.click(screen.getByRole("switch", { name: /标记已选数字/ }));
     expect(firstCell).toHaveAttribute("data-completed", "true");
   });
@@ -214,7 +217,7 @@ describe("SchulteGridTrainer", () => {
     render(<SchulteGridTrainer repository={repository} random={() => 0} />);
 
     await user.selectOptions(await screen.findByLabelText("训练模式"), "reverse-sequence");
-    expect(screen.getByText("倒序", { selector: ".badge" })).toBeInTheDocument();
+    expect(screen.getByText("倒序", { selector: ".training-header__eyebrow" })).toBeInTheDocument();
     expect(
       screen.getByText("9", { selector: ".schulte-trainer__status strong" }),
     ).toBeInTheDocument();

@@ -5,7 +5,7 @@ export default function ProfilesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="监护人中心 · 本机数据"
+        eyebrow="学习档案"
         title="学习档案"
         description="为同一设备上的学习者准备档案。数据隔离接入中，暂不支持切换身份。"
       />

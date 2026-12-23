@@ -5,9 +5,9 @@ export default function ParentModulesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="监护人中心 · 模块权限"
+        eyebrow="训练权限"
         title="控制训练内容与时间"
-        description="统一设置模块授权、舒尔特尺寸与模式、单次和每日时长及可用时段。"
+        description="选择孩子能玩哪些训练，每次和每天能玩多久，以及几点到几点可以玩。"
       />
       <ParentModules />
     </>

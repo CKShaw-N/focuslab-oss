@@ -76,7 +76,7 @@ export class LocalStorageArithmeticRepository implements ArithmeticRepository {
     // Preserve the exact original value, including unsupported future versions.
     // Every mutation reads here first, so invalid data cannot be overwritten by a save.
     throw new Error(
-      "口算记录格式损坏或版本不兼容，已停止读写并保留原始数据。请勿清理浏览器数据；需要先备份并处理原记录后再继续。",
+      "心算记录格式损坏或版本不兼容，已停止读写并保留原始数据。请勿清理浏览器数据；需要先备份并处理原记录后再继续。",
     );
   }
 

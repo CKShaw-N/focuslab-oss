@@ -60,13 +60,11 @@ test("guardian report shows local saved history and switches date ranges", async
   await page.evaluate(() => localStorage.removeItem("focuslab.language-learning.v1"));
   await report.getByRole("button", { name: "刷新学习报告" }).click();
   await expect(report.getByText(/旧课程 · 答对/)).toHaveCount(0);
-  await report
-    .getByLabel("导入语言成绩备份", { exact: true })
-    .setInputFiles({
-      name: "history.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(history),
-    });
+  await report.getByLabel("导入语言成绩备份", { exact: true }).setInputFiles({
+    name: "history.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(history),
+  });
   await expect(report.getByText(/将新增 1 条成绩/)).toBeVisible();
   await expect(report.getByText(/旧课程 · 答对/)).toHaveCount(0);
   await report.getByRole("button", { name: "确认合并语言成绩" }).click();

@@ -65,7 +65,7 @@ export function FlashcardReviewStrategyPanel({
 
         {activeDecks.length === 0 ? (
           <div className="flashcard-review-strategy-empty">
-            <strong>还没有可配置的卡组</strong>
+            <strong>还没有卡片组</strong>
             <p>创建卡组后即可选择复习算法。</p>
           </div>
         ) : (

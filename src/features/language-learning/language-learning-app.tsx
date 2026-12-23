@@ -1,8 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
+import {
+  FocusBar,
+  SessionEnd,
+  TrainingAbout,
+  TrainingFold,
+  TrainingPageHeader,
+} from "@/components/training";
+import { FocusSurface } from "@/features/training-focus/focus-surface";
 import { PixelModuleArt } from "@/components/training/pixel-module-art";
 import {
   answerMatches,
@@ -23,8 +30,8 @@ import {
   pickRound,
 } from "@/modules/language-learning/movie-clips";
 import { SpeakButton } from "./speak-button";
-import { MovieListening, type ListeningMode } from "./movie-listening";
 import { reportTrainingEvent } from "@/features/training-coach";
+import { MovieListening, type ListeningMode } from "./movie-listening";
 
 export function LanguageLearningApp() {
   const policy = useChildTrainingPermission();
@@ -239,52 +246,86 @@ export function LanguageLearningApp() {
     }
   }
   const wrong = attempts.filter((entry) => !entry.correct).map((entry) => entry.itemIndex);
+  const blockedAlert = blocked ? (
+    <p className="language-focus__alert" role="alert">
+      已达到训练时限或离开允许时段。请休息并返回学习首页；不会继续计分。
+    </p>
+  ) : null;
 
   return (
-    <section className="language-app" aria-labelledby="language-title">
-      <header className="language-header">
-        <div>
-          <p>英语入门 · 本地学习</p>
-          <h1 id="language-title">语言学习</h1>
-          <p>先学词句，再按打乱的顺序回忆作答；大小写和句末标点不影响评分。</p>
-        </div>
-        <Link
-          href="/child"
-          onClick={(event) => {
-            if (unsaved && !window.confirm("离开会丢失当前未保存的练习或结果。确认返回学习首页？"))
-              event.preventDefault();
-          }}
-        >
-          返回学习首页
-        </Link>
-      </header>
-      <p className="language-notice">
-        记录仅保存在此浏览器，不会云同步。包含 10
-        组英语入门课程（问候、颜色、数字、动物、家人、食物等）、开放版权电影片段听力，及监护人从 AI
-        聊天创建的课程。“听发音”使用设备自带的朗读功能，声音因设备而异；暂不含语音评分。刷新会丢失未完成的练习。自定义课程按参考答案匹配，不是
-        AI 语义评分。
-      </p>
+    <section className="language-app training-page" aria-labelledby="language-title">
+      <TrainingPageHeader
+        description="先学词句，再打乱顺序回忆作答。大小写和句末标点不影响评分。"
+        eyebrow="英语入门"
+        icon="book-open-text"
+        meta={[
+          { icon: "book-open-text", label: "10 组入门课程" },
+          { icon: "play", label: "电影片段听力" },
+          { icon: "hard-drives", label: "本地保存" },
+        ]}
+        onBack={(event) => {
+          if (unsaved && !window.confirm("离开会丢失当前未保存的练习或结果。确认返回学习首页？"))
+            event.preventDefault();
+        }}
+        title="语言学习"
+        titleId="language-title"
+      />
       {error && <p role="alert">{error}</p>}
-      {blocked && (
+      {blocked && !active && (
         <p role="alert">已达到训练时限或离开允许时段。请休息并返回学习首页；不会继续计分。</p>
       )}
       {stage === "library" && (
-        <div className="language-layout">
-          <div className="language-panel">
-            <h2>选择课程</h2>
-            <label>
-              搜索课程或词句
-              <input
-                type="search"
-                maxLength={100}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+        <div className="language-home">
+          <section
+            className="training-launch language-launch"
+            aria-labelledby="language-lesson-title"
+          >
+            <div className="language-launch__body">
+              <p>今天这一课</p>
+              <h2 id="language-lesson-title">{lesson.title}</h2>
+              <ul className="training-launch__chips">
+                <li>{lesson.items.length} 个词句</li>
+                <li>学习 → 回忆 → 结果 → 错题重练</li>
+              </ul>
+            </div>
+            <PixelModuleArt moduleId="language-learning" className="language-art" />
+            <Button className="training-launch__start" disabled={!ready} onClick={() => start()}>
+              <Icon name="play" weight="fill" />
+              开始学习
+            </Button>
+            {notice && <p role="status">{notice}</p>}
+          </section>
+          <section
+            className="training-card language-picker"
+            aria-labelledby="language-picker-title"
+          >
+            <h2 id="language-picker-title">换一课</h2>
+            <label className="training-field">
+              <span>搜索课程或词句</span>
+              <span className="training-search">
+                <Icon name="magnifying-glass" />
+                <input
+                  className="input"
+                  type="search"
+                  maxLength={100}
+                  placeholder="例如：颜色、apple"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </span>
             </label>
-            {search.trim() && <p>找到 {matchingLessons.length} 个课程。当前选择不会自动改变。</p>}
-            <label>
-              课程
-              <select value={lessonIndex} onChange={(e) => setLessonIndex(Number(e.target.value))}>
+            {search.trim() && (
+              <p className="training-card__lead">
+                找到 {matchingLessons.length} 个课程，选好后再开始。
+              </p>
+            )}
+            <label className="training-field">
+              <span>课程</span>
+              <select
+                className="input"
+                value={lessonIndex}
+                onChange={(e) => setLessonIndex(Number(e.target.value))}
+              >
                 {!matchingLessons.some((candidate) => candidate.index === lessonIndex) && (
                   <option value={lessonIndex}>
                     {lesson.title} · {lesson.items.length} 个词句（当前选择）
@@ -297,175 +338,217 @@ export function LanguageLearningApp() {
                 ))}
               </select>
             </label>
-            <p>学习 → 回忆作答 → 查看结果 → 错题重练</p>
-            <Button disabled={!ready} onClick={() => start()}>
-              开始学习
+          </section>
+          <section className="training-card language-movie" aria-labelledby="movie-listening-title">
+            <div>
+              <h2 id="movie-listening-title">电影片段听力</h2>
+              <p className="training-card__lead">
+                听电影里的一句英文台词，再选出或写出听到的话。每轮 {MOVIE_ROUND_SIZE}{" "}
+                段，需要联网播放。
+              </p>
+            </div>
+            <fieldset className="training-choice movie-mode">
+              <legend>作答方式</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="movie-mode"
+                  checked={movieMode === "choose"}
+                  onChange={() => setMovieMode("choose")}
+                />
+                选一选（三选一）
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="movie-mode"
+                  checked={movieMode === "type"}
+                  onChange={() => setMovieMode("type")}
+                />
+                写一写（自己输入）
+              </label>
+            </fieldset>
+            <Button variant="secondary" disabled={!ready} onClick={() => startMovie()}>
+              开始听力练习
             </Button>
-            {notice && <p role="status">{notice}</p>}
-          </div>
-          <PixelModuleArt moduleId="language-learning" className="language-art" />
+          </section>
         </div>
-      )}
-      {stage === "library" && (
-        <section className="language-panel" aria-labelledby="movie-listening-title">
-          <h2 id="movie-listening-title">电影片段听力</h2>
-          <p>
-            听开放版权电影里的一句英文台词，再选出或写出听到的话。共 {movieClips.length}{" "}
-            段，每轮随机 {MOVIE_ROUND_SIZE}{" "}
-            段。片段只取自允许商用和剪辑的开放电影，每段都标明出处；播放需要联网。
-          </p>
-          <fieldset className="movie-mode">
-            <legend>作答方式</legend>
-            <label>
-              <input
-                type="radio"
-                name="movie-mode"
-                checked={movieMode === "choose"}
-                onChange={() => setMovieMode("choose")}
-              />
-              选一选（三选一）
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="movie-mode"
-                checked={movieMode === "type"}
-                onChange={() => setMovieMode("type")}
-              />
-              写一写（自己输入）
-            </label>
-          </fieldset>
-          <Button disabled={!ready} onClick={() => startMovie()}>
-            开始听力练习
-          </Button>
-        </section>
       )}
       {stage === "movie" && movieRound && (
-        <MovieListening
-          key={movieRound.round}
-          indexes={movieRound.indexes}
-          mode={movieMode}
-          seconds={seconds}
-          blocked={blocked}
-          onFinish={finishMovie}
-          onQuit={quitRound}
-        />
+        <FocusSurface className="language-focus" label="电影片段听力">
+          {blockedAlert}
+          <MovieListening
+            key={movieRound.round}
+            indexes={movieRound.indexes}
+            mode={movieMode}
+            seconds={seconds}
+            blocked={blocked}
+            onFinish={finishMovie}
+            onQuit={quitRound}
+          />
+        </FocusSurface>
       )}
       {(stage === "study" || stage === "quiz") && (
-        <div className="language-panel">
-          <p>
-            {lesson.title} · {position + 1} / {queue.length} · {seconds} 秒
-          </p>
-          {stage === "study" ? (
-            <>
-              <h2 lang="en">{item.expression}</h2>
-              <p>{item.meaning}</p>
-              <p lang="en">{item.example}</p>
-              <div className="inline-actions">
-                <SpeakButton text={item.expression} label="听发音" />
-                <SpeakButton text={item.example} label="听例句" rate={0.8} />
-              </div>
-              <Button
-                disabled={blocked}
-                onClick={() => {
-                  if (!accessAllowed(Date.now())) return;
-                  if (position + 1 < queue.length) setPosition(position + 1);
-                  else {
-                    setQueue(shuffleRecallOrder(queue));
-                    setPosition(0);
-                    setStage("quiz");
-                  }
-                }}
-              >
-                {position + 1 < queue.length ? "下一个词句" : "开始回忆"}
-              </Button>
-            </>
-          ) : (
-            <>
-              <h2>{item.prompt}</h2>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  submit();
-                }}
-              >
-                <label>
-                  你的答案
-                  <input
-                    ref={answerRef}
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    maxLength={200}
-                    value={answer}
-                    disabled={blocked || feedback !== null}
-                    onChange={(e) => setAnswer(e.target.value)}
-                  />
-                </label>
-                <Button type="submit" disabled={blocked || !answer.trim() || feedback !== null}>
-                  检查答案
-                </Button>
-              </form>
-              {feedback !== null && (
-                <div role="status">
-                  <p>{feedback ? "回答正确" : "再巩固一下"}</p>
-                  <p>
-                    参考答案：<span>{item.answers.join(" / ")}</span>
-                  </p>
-                  <SpeakButton text={item.expression} label="听正确读法" />
-                  <p>按内置答案匹配，其他自然表达可能未被收录。</p>
-                  <Button ref={nextRef} disabled={blocked} onClick={next}>
-                    {position + 1 < queue.length ? "下一题" : "查看结果"}
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-          <Button variant="ghost" onClick={quitRound}>
-            结束本轮练习
-          </Button>
-        </div>
-      )}
-      {stage === "results" && result && (
-        <div className="language-panel">
-          <h2>本轮结果</h2>
-          <p>
-            答对 {attempts.filter((entry) => entry.correct).length} / {attempts.length} 题
-          </p>
-          <ul>
-            {attempts.map((entry) => (
-              <li key={entry.itemIndex} lang={movieRound ? "en" : undefined}>
-                {movieRound
-                  ? movieClips[entry.itemIndex]?.transcript
-                  : lesson.items[entry.itemIndex]?.expression}
-                ：{entry.correct ? "正确" : "待巩固"}
-              </li>
-            ))}
-          </ul>
-          <div className="inline-actions">
-            {!saved && <Button onClick={() => save()}>重试保存</Button>}
-            <Button disabled={!saved} onClick={() => setStage("library")}>
-              返回课程
+        <FocusSurface className="language-focus" label="语言学习专注练习">
+          <FocusBar
+            summary={
+              <>
+                <span>{lesson.title}</span>
+                <span className="focus-bar__key">
+                  <strong>
+                    {position + 1}/{queue.length}
+                  </strong>
+                </span>
+                <span>{stage === "study" ? "先学" : "回忆"}</span>
+              </>
+            }
+            title="语言学习"
+          >
+            <Button variant="secondary" onClick={quitRound}>
+              结束本轮练习
             </Button>
-            {wrong.length > 0 && (
-              <Button
-                disabled={!saved}
-                onClick={() => (movieRound ? startMovie(wrong) : start(wrong))}
-              >
-                只练错题
-              </Button>
+          </FocusBar>
+          {blockedAlert}
+          <div className="language-panel focus-surface__stage" data-stage={stage}>
+            {stage === "study" ? (
+              <>
+                <h2 lang="en">{item.expression}</h2>
+                <p>{item.meaning}</p>
+                <p lang="en">{item.example}</p>
+                <div className="inline-actions">
+                  <SpeakButton text={item.expression} label="听发音" />
+                  <SpeakButton text={item.example} label="听例句" rate={0.8} />
+                </div>
+                <Button
+                  disabled={blocked}
+                  onClick={() => {
+                    if (!accessAllowed(Date.now())) return;
+                    if (position + 1 < queue.length) setPosition(position + 1);
+                    else {
+                      setQueue(shuffleRecallOrder(queue));
+                      setPosition(0);
+                      setStage("quiz");
+                    }
+                  }}
+                >
+                  {position + 1 < queue.length ? "下一个词句" : "开始回忆"}
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2>{item.prompt}</h2>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit();
+                  }}
+                >
+                  <label>
+                    你的答案
+                    <input
+                      ref={answerRef}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={200}
+                      value={answer}
+                      disabled={blocked || feedback !== null}
+                      onChange={(e) => setAnswer(e.target.value)}
+                    />
+                  </label>
+                  <Button type="submit" disabled={blocked || !answer.trim() || feedback !== null}>
+                    检查答案
+                  </Button>
+                </form>
+                {feedback !== null && (
+                  <div role="status">
+                    <p>{feedback ? "回答正确" : "再巩固一下"}</p>
+                    <p>
+                      参考答案：<span>{item.answers.join(" / ")}</span>
+                    </p>
+                    <SpeakButton text={item.expression} label="听正确读法" />
+                    <p className="language-feedback__note">
+                      按内置答案匹配，其他自然表达可能未被收录。
+                    </p>
+                    <Button ref={nextRef} disabled={blocked} onClick={next}>
+                      {position + 1 < queue.length ? "下一题" : "查看结果"}
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
-          <p role="status">{saved ? "学习记录已自动保存" : "本轮结果还没保存，请先重试保存。"}</p>
-          <details>
-            <summary>复制本轮结果备份</summary>
-            <textarea aria-label="本轮结果 JSON" readOnly value={JSON.stringify(result, null, 2)} />
-          </details>
-        </div>
+        </FocusSurface>
+      )}
+      {stage === "results" && result && (
+        <SessionEnd
+          againDisabled={!saved}
+          details={
+            <div className="language-result-details">
+              <ul>
+                {attempts.map((entry) => (
+                  <li key={entry.itemIndex} lang={movieRound ? "en" : undefined}>
+                    {movieRound
+                      ? movieClips[entry.itemIndex]?.transcript
+                      : lesson.items[entry.itemIndex]?.expression}
+                    ：{entry.correct ? "正确" : "待巩固"}
+                  </li>
+                ))}
+              </ul>
+              <details>
+                <summary>复制本轮结果备份</summary>
+                <textarea
+                  aria-label="本轮结果 JSON"
+                  readOnly
+                  value={JSON.stringify(result, null, 2)}
+                />
+              </details>
+            </div>
+          }
+          extraAction={
+            <>
+              {wrong.length > 0 && (
+                <Button
+                  disabled={!saved}
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => (movieRound ? startMovie(wrong) : start(wrong))}
+                >
+                  只练错题
+                </Button>
+              )}
+              <Button
+                disabled={!saved}
+                size="sm"
+                variant="quiet"
+                onClick={() => setStage("library")}
+              >
+                返回课程
+              </Button>
+            </>
+          }
+          highlight={
+            <>
+              <span>
+                答对 {attempts.filter((entry) => entry.correct).length} / {attempts.length} 题
+              </span>
+              {wrong.length === 0 ? "，全部正确！" : "，错的再练一下就记住了。"}
+            </>
+          }
+          onAgain={() => (movieRound ? startMovie() : start())}
+          onRetrySave={() => save()}
+          saveState={saved ? "saved" : "failed"}
+          savedLabel="学习记录已自动保存"
+          titleId="language-result-title"
+        />
       )}
       {stage === "library" && (
-        <section className="language-panel">
-          <h2>最近学习记录</h2>
+        <TrainingFold
+          className="language-history"
+          hint={history.length ? `${history.length} 次` : "还没有"}
+          icon="clock-counter-clockwise"
+          title="最近学习记录"
+        >
           {history.length ? (
             <ul>
               {history
@@ -511,9 +594,21 @@ export function LanguageLearningApp() {
                 })}
             </ul>
           ) : (
-            <p>完成第一轮学习后，记录会显示在这里。</p>
+            <p className="training-card__lead">完成第一轮学习后，记录会显示在这里。</p>
           )}
-        </section>
+        </TrainingFold>
+      )}
+      {stage === "library" && (
+        <TrainingAbout>
+          <p>记录只保存在这台设备的浏览器里，不会云同步。刷新页面会丢失还没做完的练习。</p>
+          <p>
+            “听发音”用的是设备自带的朗读功能，声音因设备而不同；暂时没有语音评分。家长用 AI
+            创建的课程按参考答案判分，不是 AI 理解评分。
+          </p>
+          <p>
+            电影片段共 {movieClips.length} 段，只取自允许商用和剪辑的开放版权电影，每段都标明出处。
+          </p>
+        </TrainingAbout>
       )}
     </section>
   );

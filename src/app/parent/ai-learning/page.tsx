@@ -6,7 +6,7 @@ export default function AiLearningPage() {
   return (
     <>
       <PageHeader
-        eyebrow="监护人中心 · 学习内容"
+        eyebrow="学习内容"
         title="AI 学习工作台"
         description="制作记忆法、语言练习和记忆卡片。先核对，再保存；不自动发送儿童资料。"
       />

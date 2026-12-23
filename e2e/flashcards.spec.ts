@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { showFocusControls } from "./support/focus";
 
 async function useChildRole(page: Page): Promise<void> {
   const response = await page.request.put("/api/mock-session", { data: { role: "child" } });
@@ -41,22 +42,23 @@ for (const viewport of [
     await expect(page.getByRole("dialog", { name: "卡片专注复习" })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "卡片专注复习" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "暂停并返回" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "显示控制按钮" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "显示答案" })).toBeFocused();
     await expect(page.getByRole("button", { name: "显示答案" })).toBeInViewport();
     await expect(page.getByRole("heading", { name: "apple" })).toBeVisible();
     await page.getByRole("button", { name: "显示答案" }).click();
     await expect(page.getByText("苹果", { exact: true })).toBeVisible();
+    await showFocusControls(page);
     await page.getByRole("button", { name: "暂停并返回" }).click();
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
     await page.getByRole("button", { name: "开始或继续卡片复习" }).click();
     await expect(page.getByText("苹果", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "掌握 · 3 天" }).click();
-    await expect(page.getByRole("heading", { name: "今天暂时没有待复习卡片" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "复习完啦！" })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "卡片专注复习" })).toHaveCount(0);
     await page.getByRole("tab", { name: "学习记录" }).click();
-    await expect(page.getByText(/掌握 · 4320 分钟/)).toBeVisible();
+    await expect(page.getByText(/掌握 · 3 天/)).toBeVisible();
   });
 }
 
@@ -82,6 +84,7 @@ test("card editing and deletion require an explicit confirmation", async ({ page
 test("invalid flashcard JSON is rejected", async ({ page }) => {
   await page.goto("/child/modules/flashcards");
   await page.getByRole("tab", { name: "卡片管理" }).click();
+  await page.getByText("备份与迁移", { exact: true }).click();
   await page.getByLabel("导入 JSON").fill("not-json");
   await page.getByRole("button", { name: "导入并合并" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "导入内容不是有效 JSON" })).toBeVisible();

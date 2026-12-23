@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { showFocusControls } from "./support/focus";
 
 const NUMBER_CODE_STORAGE_KEY = "focuslab.number-codes.v1";
 const digitAnchors = [
@@ -46,6 +47,7 @@ test("a child can customize, export, and restore a number code", async ({ page }
   await page.getByRole("button", { name: "保存自定义编码" }).click();
   await expect(page.getByText("自定义编码", { exact: true })).toBeVisible();
 
+  await page.getByText("备份与迁移", { exact: true }).click();
   await page.getByRole("button", { name: "生成导出 JSON" }).click();
   await expect(page.getByLabel("导出 JSON")).toHaveValue(/"number": 0/);
   await page.getByRole("button", { name: "恢复这条默认编码" }).click();
@@ -113,6 +115,9 @@ for (const viewport of [
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "显示控制按钮" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "暂停并返回" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "继续连续数字训练" })).toBeFocused();
@@ -121,6 +126,7 @@ for (const viewport of [
     await page.getByRole("button", { name: "开始回忆" }).click();
     await page.getByLabel("按顺序输入").fill("01 02");
     await expect(page.getByRole("button", { name: "检查答案" })).toBeInViewport();
+    await showFocusControls(page);
     await page.getByRole("button", { name: "暂停并返回" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
@@ -129,6 +135,7 @@ for (const viewport of [
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
       true,
     );
+    await showFocusControls(page);
     await page.getByRole("button", { name: "暂停并返回" }).click();
     await page.getByRole("tab", { name: "选择训练" }).click();
     await page.getByRole("button", { name: "开始选择训练" }).click();
@@ -143,6 +150,7 @@ for (const viewport of [
 
 test("unsafe number-code JSON is rejected", async ({ page }) => {
   await page.goto("/child/modules/number-memory");
+  await page.getByText("备份与迁移", { exact: true }).click();
   await page.getByLabel("导入 JSON").fill("not-json");
   await page.getByRole("button", { name: "导入并合并" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "导入内容不是有效 JSON" })).toBeVisible();
@@ -196,9 +204,11 @@ test("local image persists, is used in training, and survives invalid uploads", 
   await expect(
     page.getByRole("button", { name: "选择图像 足球和足球" }).locator("img"),
   ).toHaveAttribute("src", /^blob:/);
+  await showFocusControls(page);
   await page.getByRole("button", { name: "暂停并返回" }).click();
   await page.getByRole("tab", { name: "编码管理" }).click();
   const downloadEvent = page.waitForEvent("download");
+  await page.getByText("备份与迁移", { exact: true }).click();
   await page.getByRole("button", { name: "下载图片与编码备份" }).click();
   const download = await downloadEvent;
   const stream = await download.createReadStream();

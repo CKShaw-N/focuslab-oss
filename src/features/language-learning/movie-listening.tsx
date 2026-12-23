@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FocusBar } from "@/components/training";
 import { Button } from "@/components/ui";
 import {
   choicesFor,
@@ -49,14 +50,7 @@ function sameMedia(currentSrc: string, media: ClipMedia) {
   return strip(currentSrc) === new URL(strip(media.src), window.location.href).href;
 }
 
-export function MovieListening({
-  indexes,
-  mode,
-  seconds,
-  blocked,
-  onFinish,
-  onQuit,
-}: MovieListeningProps) {
+export function MovieListening({ indexes, mode, blocked, onFinish, onQuit }: MovieListeningProps) {
   const [position, setPosition] = useState(0);
   const [choices] = useState(() => indexes.map((index) => choicesFor(index)));
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -149,117 +143,127 @@ export function MovieListening({
   }
 
   return (
-    <div className="language-panel">
-      <p>
-        电影片段听力 · {position + 1} / {indexes.length} · {seconds} 秒
-      </p>
-      <h2>听一听，这句英文说的是什么？</h2>
-      <div className="movie-stage">
-        <video
-          key={clip.id}
-          ref={videoRef}
-          className="movie-video"
-          preload="metadata"
-          playsInline
-          aria-label="电影片段"
-          onTimeUpdate={(event) => {
-            // Backup for when animation frames are paused, e.g. a hidden tab.
-            const video = event.currentTarget;
-            if (stopAt.current !== null && video.currentTime >= stopAt.current) {
-              video.pause();
-              stopAt.current = null;
-              setPlaying(false);
-            }
-          }}
-          onPause={() => setPlaying(false)}
-        >
-          {media.map((entry, index) => (
-            <source
-              key={entry.src}
-              src={entry.src}
-              type={entry.type}
-              onError={index === media.length - 1 ? () => setPlayError(true) : undefined}
-            />
-          ))}
-        </video>
-      </div>
-      <div className="inline-actions">
-        <Button disabled={blocked || playing} onClick={() => void play()}>
-          {played ? "再看一遍" : "播放片段"}
+    <>
+      <FocusBar
+        summary={
+          <span className="focus-bar__key">
+            <strong>
+              {position + 1}/{indexes.length}
+            </strong>
+          </span>
+        }
+        title="电影片段听力"
+      >
+        <Button variant="secondary" onClick={onQuit}>
+          结束本轮练习
         </Button>
-        <Button variant="secondary" disabled={blocked || playing} onClick={() => void play(0.75)}>
-          慢速再听
-        </Button>
-      </div>
-      {playError && (
-        <p role="alert">
-          这段暂时播放不了，可能是网络连不上 Wikimedia
-          Commons，或这台设备不支持这种视频格式。可以稍后再试，或跳过这一题。
-          {feedback === null && (
-            <Button variant="ghost" size="sm" onClick={() => record("", false)}>
-              跳过这一题
-            </Button>
-          )}
-        </p>
-      )}
-      <ClipCredit clip={clip} />
-      {feedback === null &&
-        (mode === "choose" ? (
-          <div className="movie-choices" role="group" aria-label="选出你听到的话">
-            {(choices[position] ?? []).map((choice) => (
-              <Button
-                key={choice}
-                variant="secondary"
-                lang="en"
-                disabled={blocked}
-                onClick={() => record(choice, listeningAnswerMatches(choice, clip))}
-              >
-                {choice}
-              </Button>
-            ))}
-          </div>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (answer.trim()) record(answer.trim(), listeningAnswerMatches(answer, clip));
+      </FocusBar>
+      <div className="language-panel focus-surface__stage" data-stage="movie">
+        <h2>听一听，这句英文说的是什么？</h2>
+        <div className="movie-stage">
+          <video
+            key={clip.id}
+            ref={videoRef}
+            className="movie-video"
+            preload="metadata"
+            playsInline
+            aria-label="电影片段"
+            onTimeUpdate={(event) => {
+              // Backup for when animation frames are paused, e.g. a hidden tab.
+              const video = event.currentTarget;
+              if (stopAt.current !== null && video.currentTime >= stopAt.current) {
+                video.pause();
+                stopAt.current = null;
+                setPlaying(false);
+              }
             }}
+            onPause={() => setPlaying(false)}
           >
-            <label>
-              你听到的话
-              <input
-                ref={answerRef}
-                lang="en"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={200}
-                value={answer}
-                disabled={blocked}
-                onChange={(event) => setAnswer(event.target.value)}
+            {media.map((entry, index) => (
+              <source
+                key={entry.src}
+                src={entry.src}
+                type={entry.type}
+                onError={index === media.length - 1 ? () => setPlayError(true) : undefined}
               />
-            </label>
-            <Button type="submit" disabled={blocked || !answer.trim()}>
-              检查答案
-            </Button>
-          </form>
-        ))}
-      {feedback !== null && (
-        <div role="status">
-          <p>{feedback ? "听对了" : "再听一遍试试"}</p>
-          <p>
-            原句：<strong lang="en">{clip.transcript}</strong>
-          </p>
-          <p>意思：{clip.meaning}</p>
-          {mode === "type" && <p>大小写、标点和撇号不影响评分。</p>}
-          <Button ref={nextRef} disabled={blocked} onClick={next}>
-            {position + 1 < indexes.length ? "下一段" : "查看结果"}
+            ))}
+          </video>
+        </div>
+        <div className="inline-actions">
+          <Button disabled={blocked || playing} onClick={() => void play()}>
+            {played ? "再看一遍" : "播放片段"}
+          </Button>
+          <Button variant="secondary" disabled={blocked || playing} onClick={() => void play(0.75)}>
+            慢速再听
           </Button>
         </div>
-      )}
-      <Button variant="ghost" onClick={onQuit}>
-        结束本轮练习
-      </Button>
-    </div>
+        {playError && (
+          <p role="alert">
+            这段暂时播放不了，可能是网络连不上 Wikimedia
+            Commons，或这台设备不支持这种视频格式。可以稍后再试，或跳过这一题。
+            {feedback === null && (
+              <Button variant="ghost" size="sm" onClick={() => record("", false)}>
+                跳过这一题
+              </Button>
+            )}
+          </p>
+        )}
+        <ClipCredit clip={clip} />
+        {feedback === null &&
+          (mode === "choose" ? (
+            <div className="movie-choices" role="group" aria-label="选出你听到的话">
+              {(choices[position] ?? []).map((choice) => (
+                <Button
+                  key={choice}
+                  variant="secondary"
+                  lang="en"
+                  disabled={blocked}
+                  onClick={() => record(choice, listeningAnswerMatches(choice, clip))}
+                >
+                  {choice}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (answer.trim()) record(answer.trim(), listeningAnswerMatches(answer, clip));
+              }}
+            >
+              <label>
+                你听到的话
+                <input
+                  ref={answerRef}
+                  lang="en"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={200}
+                  value={answer}
+                  disabled={blocked}
+                  onChange={(event) => setAnswer(event.target.value)}
+                />
+              </label>
+              <Button type="submit" disabled={blocked || !answer.trim()}>
+                检查答案
+              </Button>
+            </form>
+          ))}
+        {feedback !== null && (
+          <div role="status">
+            <p>{feedback ? "听对了" : "再听一遍试试"}</p>
+            <p>
+              原句：<strong lang="en">{clip.transcript}</strong>
+            </p>
+            <p>意思：{clip.meaning}</p>
+            {mode === "type" && <p>大小写、标点和撇号不影响评分。</p>}
+            <Button ref={nextRef} disabled={blocked} onClick={next}>
+              {position + 1 < indexes.length ? "下一段" : "查看结果"}
+            </Button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

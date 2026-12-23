@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button, Icon, Input, Modal } from "@/components/ui";
-import { guardianLoginRequestSchema, productionGuardianRecoverySchema } from "@/schemas";
+import {
+  guardianLoginRequestSchema,
+  guardianSetupStatusSchema,
+  productionGuardianRecoverySchema,
+} from "@/schemas";
 
 interface ErrorResponse {
   readonly error?: unknown;
@@ -28,6 +33,20 @@ export function GuardianAccessButton() {
   const [view, setView] = useState<GuardianDialogView>("login");
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
+  const [needsSetup, setNeedsSetup] = useState(false);
+
+  // A home install with no guardian password yet gets the step-by-step setup instead.
+  const checkSetup = useCallback(() => {
+    fetch("/api/guardian-setup", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: unknown) => {
+        const status = guardianSetupStatusSchema.safeParse(
+          typeof body === "object" && body !== null ? (body as { status?: unknown }).status : null,
+        );
+        setNeedsSetup(status.success && status.data === "needed");
+      })
+      .catch(() => setNeedsSetup(false));
+  }, []);
 
   const close = useCallback(() => {
     if (busy) return;
@@ -114,6 +133,7 @@ export function GuardianAccessButton() {
         onClick={() => {
           setView("login");
           setIsOpen(true);
+          checkSetup();
         }}
       >
         <Icon name="lock-key" />
@@ -128,6 +148,21 @@ export function GuardianAccessButton() {
         title={view === "login" ? "进入监护人中心" : "重置监护人密码"}
         onClose={close}
       >
+        {needsSetup && view === "login" ? (
+          <div className="guardian-setup-callout">
+            <p>
+              <strong>第一次用？</strong>
+              还没有设置监护密码，跟着几步设一个。
+            </p>
+            <Link
+              className="button button--primary button--lg"
+              href="/setup"
+              onClick={() => setIsOpen(false)}
+            >
+              一步步设置监护密码
+            </Link>
+          </div>
+        ) : null}
         {view === "login" ? (
           <form className="guardian-login-form" onSubmit={(event) => void submit(event)}>
             <Input

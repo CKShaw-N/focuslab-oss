@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { Button } from "@/components/ui";
+import { FocusBar } from "@/components/training";
+import { Button, Icon } from "@/components/ui";
 import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
 import { reportTrainingEvent } from "@/features/training-coach";
 
@@ -42,6 +43,7 @@ export function NumberTrainingFocus({
         >
           {started ? `继续${title}` : `开始${title}`}
         </Button>
+        <div className="coach-slot" data-coach-slot="" />
       </div>
     );
 
@@ -52,10 +54,10 @@ export function NumberTrainingFocus({
       aria-modal="true"
       aria-label={`${title}专注训练`}
       tabIndex={-1}
-      className="number-training-focus"
+      className="number-training-focus focus-surface"
+      data-focus-mode="true"
     >
-      <header className="number-training-focus__toolbar">
-        <strong>{title}</strong>
+      <FocusBar title={title}>
         <Button
           variant="secondary"
           onClick={() => {
@@ -63,10 +65,11 @@ export function NumberTrainingFocus({
             reportTrainingEvent({ moduleId: "number-memory", type: "round-end" });
           }}
         >
+          <Icon name="pause" />
           暂停并返回
         </Button>
-      </header>
-      {children}
+      </FocusBar>
+      <div className="focus-surface__stage">{children}</div>
     </section>,
     document.body,
   );

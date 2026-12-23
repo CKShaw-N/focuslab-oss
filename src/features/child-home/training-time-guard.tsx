@@ -77,7 +77,7 @@ export function TrainingTimeGuard({
       </span>
       <Badge tone="warning">训练时间到了</Badge>
       <h1>{blockedReason}</h1>
-      <p>这是家长在模块权限里设置的时间。已经保存的记录都还在。</p>
+      <p>这是家长设定的训练时间。已经保存的成绩都还在。</p>
       <Link className="child-module-placeholder__back" href="/child">
         返回学习首页
       </Link>

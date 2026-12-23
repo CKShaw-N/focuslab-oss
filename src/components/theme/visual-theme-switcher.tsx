@@ -6,8 +6,8 @@ import type { VisualTheme } from "@/schemas/visual-theme";
 import { useVisualTheme } from "./visual-theme-provider";
 
 const visualThemeOptions = [
-  { label: "聚焦轨道", shortLabel: "轨道", value: "focus-rail" },
-  { label: "性能矩阵", shortLabel: "矩阵", value: "performance-matrix" },
+  { label: "宽松版", shortLabel: "宽松", value: "focus-rail" },
+  { label: "紧凑版", shortLabel: "紧凑", value: "performance-matrix" },
 ] as const satisfies readonly {
   readonly label: string;
   readonly shortLabel: string;
@@ -21,10 +21,10 @@ export function VisualThemeSwitcher() {
     <div className="visual-theme-switcher">
       <span className="visual-theme-switcher__label">
         <Icon name="palette" size="sm" />
-        视觉皮肤
+        页面样式
       </span>
       <SegmentedControl
-        ariaLabel="选择视觉皮肤"
+        ariaLabel="选择页面样式"
         options={visualThemeOptions}
         value={theme}
         onChange={setTheme}

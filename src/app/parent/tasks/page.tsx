@@ -5,9 +5,9 @@ export default function ParentTasksPage() {
   return (
     <>
       <PageHeader
-        eyebrow="监护人中心 · 训练任务"
+        eyebrow="训练任务"
         title="安排每日与每周任务"
-        description="用清晰、可完成的目标帮助儿童建立稳定训练节奏。"
+        description="布置的任务会出现在孩子首页的“今天做什么”里。"
       />
       <ParentTasks />
     </>

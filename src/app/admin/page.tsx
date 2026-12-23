@@ -7,8 +7,8 @@ export default function AdminHomePage() {
   return (
     <>
       <PageHeader
-        description="集中管理平台模块配置与操作记录。当前管理界面通过统一 Repository 保存配置。"
-        eyebrow="监护人中心 · 平台管理"
+        description="管理平台上有哪些训练，以及每次改动的记录。"
+        eyebrow="平台管理"
         title="平台模块概览"
       />
       <Card>

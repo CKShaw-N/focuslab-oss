@@ -1,0 +1,65 @@
+.privacy-page {
+  min-height: 100vh;
+  padding: var(--space-8) var(--space-4);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.privacy-page__article {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 44rem;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.privacy-page__article h1,
+.privacy-page__article h2,
+.privacy-page__article p,
+.privacy-page__article ul {
+  margin: 0;
+}
+
+.privacy-page__article section {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.privacy-page__article ul {
+  padding-left: 1.2em;
+}
+
+.privacy-page__eyebrow {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.privacy-page__lead,
+.privacy-page__article section p {
+  color: var(--color-ink-muted);
+}
+
+.support-page__qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+}
+
+.support-page__qr img {
+  width: min(16rem, 70vw);
+  height: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.support-page__qr figcaption,
+.support-page__note {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}

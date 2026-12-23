@@ -27,9 +27,9 @@ export function TopNavigation({ variant }: TopNavigationProps) {
           <nav aria-label="平台区域">
             <ul className="portal-links">
               {visibleLinks.map((item) => (
-              <li key={item.href}>
-                <NavigationLink className="portal-link" item={item} />
-              </li>
+                <li key={item.href}>
+                  <NavigationLink className="portal-link" item={item} />
+                </li>
               ))}
             </ul>
           </nav>

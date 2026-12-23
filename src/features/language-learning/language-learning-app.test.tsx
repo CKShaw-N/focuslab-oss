@@ -129,7 +129,8 @@ describe("LanguageLearningApp", () => {
       expect(saved?.attempts.map((attempt) => attempt.itemIndex)).toEqual(order);
 
       await user.click(screen.getByRole("button", { name: "只练错题" }));
-      expect(screen.getByText(/电影片段听力 · 1 \/ 1/u)).toBeInTheDocument();
+      const focus = screen.getByRole("dialog", { name: "电影片段听力" });
+      expect(within(focus).getByText("1/1")).toBeInTheDocument();
     });
 
     it("lets a child pick one of three lines", async () => {

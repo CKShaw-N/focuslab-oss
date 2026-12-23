@@ -19,9 +19,7 @@ test("guardian entry supports production email login and private recovery", asyn
   await page.getByRole("button", { name: "忘记密码？" }).click();
   await page.getByLabel("监护人邮箱").fill("Parent@Example.com");
   await page.getByRole("button", { name: "发送重置邮件" }).click();
-  await expect(
-    page.getByText("如果该邮箱已关联监护人账户，重置邮件将很快送达。"),
-  ).toBeVisible();
+  await expect(page.getByText("如果该邮箱已关联监护人账户，重置邮件将很快送达。")).toBeVisible();
 });
 
 test("password reset page rejects missing recovery tokens without exposing controls", async ({

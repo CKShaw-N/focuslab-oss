@@ -10,6 +10,7 @@ import {
   CardHeader,
   ConfirmDialog,
   EmptyState,
+  Icon,
   Input,
   Modal,
 } from "@/components/ui";
@@ -352,12 +353,17 @@ export function FlashcardLibrary({ actions, busy, error = null, snapshot }: Flas
         </div>
       )}
 
-      <Card>
-        <CardHeader>
-          <h2>JSON 导入与导出</h2>
-          <p>导入前会校验字段、HTTPS 图片、唯一 ID 和卡片组引用。</p>
-        </CardHeader>
-        <CardBody>
+      <details className="backup-drawer training-card">
+        <summary>
+          <span>
+            <strong>备份与迁移</strong>
+            <span>卡片只存在这台设备上。换设备或清理浏览器前，先导出一份。</span>
+          </span>
+          <Icon name="arrow-down" />
+        </summary>
+        <section aria-label="JSON 导入与导出" className="backup-drawer__section">
+          <h3>用 JSON 文本导入或导出卡片</h3>
+          <p>导入时会合并，本机较新的进度不会被覆盖。</p>
           <div className="flashcard-transfer-grid">
             <label className="field">
               <span className="field__label">导入 JSON</span>
@@ -403,8 +409,8 @@ export function FlashcardLibrary({ actions, busy, error = null, snapshot }: Flas
               生成导出 JSON
             </Button>
           </div>
-        </CardBody>
-      </Card>
+        </section>
+      </details>
 
       {editingDeck ? (
         <DeckEditor

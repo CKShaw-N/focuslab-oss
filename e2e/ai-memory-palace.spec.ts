@@ -46,9 +46,7 @@ test("AI palace requires preview and confirmation then becomes trainable", async
   await expect(page.getByRole("button", { name: "宫殿已创建", exact: true })).toBeDisabled();
   await page.request.put("/api/mock-session", { data: { role: "child" } });
   await page.goto("/child/modules/memory-palace");
-  await page
-    .getByRole("combobox", { name: "选择已保存宫殿" })
-    .selectOption({ label: "编辑后的房间" });
+  await page.getByRole("button", { name: /^编辑后的房间/ }).click();
   await expect(page.getByRole("textbox", { name: "记忆内容", exact: true })).toHaveValue("苹果");
   await page.getByRole("button", { name: "开始记忆", exact: true }).click();
   await expect(page.getByText("巨大的苹果守门", { exact: true })).toBeVisible();

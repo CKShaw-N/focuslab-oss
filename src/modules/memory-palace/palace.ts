@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DEMO_PALACE_ID, demoPalaceContent, findScene, SCENE_IDS } from "./scenes";
+import { DEMO_MAP_PALACE_ID, demoMapRoute, geoPointSchema, mapViewSchema } from "./map-route";
 
 /** Where a place sits on its room photo, as percentages of the photo size. */
 const anchorSchema = z
@@ -22,12 +23,19 @@ export const palaceSchema = z
     title: z.string().trim().min(1).max(80),
     /** Optional built-in room photo; palaces saved before photos existed have none. */
     sceneId: z.enum(SCENE_IDS).optional(),
+    /** Present on street-map palaces: where the map opens. A palace uses a photo or a map, not both. */
+    map: mapViewSchema.optional(),
     places: z
-      .array(placeSchema.extend({ anchor: anchorSchema.optional() }).strict())
+      .array(
+        placeSchema
+          .extend({ anchor: anchorSchema.optional(), geo: geoPointSchema.optional() })
+          .strict(),
+      )
       .min(2)
       .max(12),
   })
-  .strict();
+  .strict()
+  .refine((palace) => !(palace.sceneId && palace.map), "宫殿只能用房间照片或街道地图之一");
 export type Palace = z.infer<typeof palaceSchema>;
 /** AI replies carry text only; photo anchors are added by the child in the editor. */
 export const palaceReplySchema = z
@@ -192,6 +200,22 @@ export function findPalaceProblem(
       ? `第 ${index + 1} 站「${place.name.trim()}」还没有填写记忆内容。`
       : `第 ${index + 1} 站还没有地点名称。`,
   };
+}
+
+/** The street-map demo: a school-supplies list along Queen Street, Auckland. */
+export function createDemoMapPalace(): Palace {
+  return palaceSchema.parse({
+    id: DEMO_MAP_PALACE_ID,
+    revision: 0,
+    title: demoMapRoute.title,
+    map: { ...demoMapRoute.view },
+    places: demoMapRoute.places.map((place) => ({
+      name: place.name,
+      content: place.content,
+      association: place.association,
+      geo: { ...place.geo },
+    })),
+  });
 }
 
 /** The tutorial's living-room shopping list, ready to save and practise. */

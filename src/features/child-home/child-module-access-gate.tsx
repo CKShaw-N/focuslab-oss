@@ -134,7 +134,7 @@ export function ChildModuleAccessGate({
         }
       } catch (loadError: unknown) {
         if (!cancelled) {
-          setError(errorMessage(loadError, "无法验证模块访问权限"));
+          setError(errorMessage(loadError, "暂时打不开这个训练"));
         }
       }
     };
@@ -195,7 +195,7 @@ export function ChildModuleAccessGate({
         <Badge tone="warning">开发中 · 尚未开放</Badge>
         <h1>{state.module.name}</h1>
         <p>{state.module.description}</p>
-        <p>此模块尚未开放训练内容，请返回首页选择其他可用训练。</p>
+        <p>这个训练还在准备中，先回首页玩别的吧。</p>
         <Link className="child-module-placeholder__back" href="/child">
           返回学习首页
         </Link>

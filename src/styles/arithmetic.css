@@ -13,50 +13,6 @@
   overscroll-behavior: contain;
   background: var(--color-canvas);
 }
-.arithmetic-app[data-focus-mode="true"] .arithmetic-header {
-  display: none;
-}
-.arithmetic-focus-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.arithmetic-focus-bar h1 {
-  font-size: 1rem;
-  margin: 0;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-training {
-  gap: 8px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-training__meta {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-question-card .card__body {
-  padding: 16px;
-  gap: 12px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-answer-form {
-  gap: 8px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-answer-form .input {
-  min-height: 44px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-notes {
-  padding: 12px;
-  gap: 8px;
-}
-.arithmetic-app[data-focus-mode="true"] .arithmetic-notes textarea {
-  height: 96px;
-}
-@media (max-width: 760px) {
-  .arithmetic-app[data-focus-mode="true"] .arithmetic-notes p {
-    display: none;
-  }
-}
-
 .arithmetic-app {
   display: grid;
   gap: var(--space-6);
@@ -95,7 +51,6 @@
   color: var(--color-text-muted);
 }
 
-.arithmetic-settings,
 .arithmetic-question-card,
 .arithmetic-results .card {
   border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);

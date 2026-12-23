@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-
-import { Badge, LoadingState, Tabs } from "@/components/ui";
+import { TrainingPageHeader } from "@/components/training";
+import { LoadingState, Tabs } from "@/components/ui";
 import type { FlashcardRepository } from "@/modules/flashcards";
 
 import { FlashcardLibrary } from "./flashcard-library";
@@ -28,17 +27,14 @@ export function FlashcardsApp({ now = () => new Date(), repository }: Flashcards
     );
   }
   return (
-    <section aria-labelledby="flashcards-title" className="flashcards-app">
-      <header className="flashcards-header">
-        <div>
-          <Badge tone="primary">间隔复习</Badge>
-          <h1 id="flashcards-title">记忆卡片</h1>
-          <p>创建自己的正反面卡片，并用间隔复习逐步巩固记忆。</p>
-        </div>
-        <Link className="button button--secondary button--md" href="/child">
-          返回学习首页
-        </Link>
-      </header>
+    <section aria-labelledby="flashcards-title" className="flashcards-app training-page">
+      <TrainingPageHeader
+        description="做自己的正反面卡片，按间隔复习，一点点记牢。"
+        eyebrow="间隔复习"
+        icon="cards-three"
+        title="记忆卡片"
+        titleId="flashcards-title"
+      />
       {error ? (
         <p className="flashcard-message flashcard-message--error" role="alert">
           {error}

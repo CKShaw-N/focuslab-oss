@@ -35,4 +35,3 @@ describe("unified guardian portal access", () => {
     await expect(canAccessPortalSession("admin")).resolves.toBe(true);
   });
 });
-

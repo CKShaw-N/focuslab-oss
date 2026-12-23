@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { updateTimer } from "@/features/pomodoro/timer-store";
 import type { Note } from "./store";
 import {
@@ -172,9 +172,10 @@ export function TaskWorkspace({
             </Button>
           </>
         ) : (
-          <div className="task-empty">
+          <div className="task-empty workspace-empty">
+            <Icon name="check-square" size="xl" />
             <h2>从一件小事开始</h2>
-            <p>选择待办，查看备注并关联专注。</p>
+            <p>选中一条待办，可以写备注，或者直接开始一轮专注。</p>
           </div>
         )}
       </section>

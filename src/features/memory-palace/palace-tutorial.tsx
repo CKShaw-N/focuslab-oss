@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { demoPalaceContent, findScene } from "@/modules/memory-palace/scenes";
 import { PalaceScenePhoto } from "./palace-scene-photo";
 
@@ -30,27 +30,33 @@ const steps = [
 ] as const;
 
 export interface PalaceTutorialProps {
-  readonly defaultOpen: boolean;
   readonly disabled: boolean;
   readonly onTryDemo: () => void;
+  readonly onTryMapDemo?: () => void;
 }
 
-export function PalaceTutorial({ defaultOpen, disabled, onTryDemo }: PalaceTutorialProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function PalaceTutorial({ disabled, onTryDemo, onTryMapDemo }: PalaceTutorialProps) {
+  const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const current = steps[step]!;
   const visibleCount = step === 0 ? 0 : scene.anchors.length;
   const activeIndex = step === 2 ? 0 : step === 3 ? 3 : -1;
   return (
-    <section className="palace-panel palace-tutorial" aria-labelledby="palace-tutorial-title">
+    <section className="palace-tutorial" aria-labelledby="palace-tutorial-title">
       <div className="palace-tutorial-head">
-        <h2 id="palace-tutorial-title">新手演示：3 分钟学会记忆宫殿</h2>
-        <Button variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "收起演示" : "打开演示"}
+        <span className="palace-tutorial-head__icon" aria-hidden="true">
+          <Icon name="play" weight="fill" />
+        </span>
+        <div>
+          <h2 id="palace-tutorial-title">新手演示：3 分钟学会记忆宫殿</h2>
+          <p>第一次玩？跟着 4 步看一遍，再用示范宫殿练一次。</p>
+        </div>
+        <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "收起演示" : "开始演示"}
         </Button>
       </div>
       {open && (
-        <>
+        <div className="palace-tutorial-body">
           <ol className="palace-tutorial-steps" aria-label="演示步骤">
             {steps.map((entry, index) => (
               <li key={entry.title}>
@@ -97,12 +103,19 @@ export function PalaceTutorial({ defaultOpen, disabled, onTryDemo }: PalaceTutor
             {step + 1 < steps.length ? (
               <Button onClick={() => setStep(step + 1)}>下一步</Button>
             ) : (
-              <Button disabled={disabled} onClick={onTryDemo}>
-                用示范宫殿练一次
-              </Button>
+              <>
+                <Button disabled={disabled} onClick={onTryDemo}>
+                  用示范宫殿练一次
+                </Button>
+                {onTryMapDemo && (
+                  <Button variant="secondary" disabled={disabled} onClick={onTryMapDemo}>
+                    试试街道地图示范
+                  </Button>
+                )}
+              </>
             )}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

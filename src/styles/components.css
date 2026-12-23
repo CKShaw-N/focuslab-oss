@@ -59,6 +59,22 @@
   color: var(--color-ink);
 }
 
+/* Quiet secondary action: icon + muted text, no box. Used under one primary action. */
+.button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+.button--quiet:hover:not(:disabled) {
+  transform: none;
+  color: var(--color-ink);
+}
+
+.button--quiet .app-icon {
+  color: var(--color-ink-muted);
+}
+
 .button--danger {
   border-color: var(--color-danger);
   background: var(--color-danger);

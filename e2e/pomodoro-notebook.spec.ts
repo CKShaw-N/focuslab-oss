@@ -16,7 +16,7 @@ test("linked topic survives reload and completed focus opens its note", async ({
   const widget = page.getByRole("complementary", { name: "番茄时钟" });
   await expect(widget.getByText("专注主题：背诵计划", { exact: true })).toBeVisible();
   await widget.getByRole("button", { name: "开始番茄钟" }).click();
-  await expect(widget.getByLabel("专注主题", { exact: true })).toBeDisabled();
+  await expect(widget.getByRole("button", { name: "修改主题" })).toHaveCount(0);
   await page.reload();
   await page.getByRole("button", { name: /^番茄钟/ }).click();
   await expect(widget.getByText("专注主题：背诵计划", { exact: true })).toBeVisible();

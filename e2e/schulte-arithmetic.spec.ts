@@ -44,6 +44,7 @@ for (const kind of ["add-subtract", "multiply-divide", "mixed", "squares", "frac
       true,
     );
     await page.goto("/child/modules/schulte-grid");
+    await page.getByRole("button", { name: "更多设置" }).click();
     await page.getByLabel("训练模式").selectOption(`arithmetic-${kind}`);
     await expect(page.getByLabel("方格尺寸")).toHaveValue("3");
     await expect(page.getByRole("option", { name: "5×5" })).toBeDisabled();
@@ -66,9 +67,8 @@ for (const kind of ["add-subtract", "multiply-divide", "mixed", "squares", "frac
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(845);
     for (const item of sorted)
       await grid.getByRole("button", { name: `算式 ${item.label}`, exact: true }).click();
-    await expect(page.getByRole("heading", { name: "本次结果" })).toBeVisible();
-    await page.getByRole("button", { name: "保存本次训练" }).click();
-    await expect(page.getByRole("button", { name: "训练已保存" })).toBeDisabled();
+    await expect(page.getByRole("heading", { name: "做完啦！" })).toBeVisible();
+    await expect(page.getByText("成绩已自动保存")).toBeVisible();
     const record = await page.evaluate(
       () => JSON.parse(localStorage.getItem("focuslab.schulte-grid.v1")!).records[0],
     );

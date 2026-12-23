@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 
-import { Button, Card, CardBody, Input, Select, Switch } from "@/components/ui";
+import { Button, Icon, Input, Select, Switch } from "@/components/ui";
 import { arithmeticSettingsSchema, type ArithmeticSettings } from "@/modules/arithmetic";
 
 export interface ArithmeticSettingsProps {
@@ -20,6 +20,8 @@ export function ArithmeticSettingsForm({
 }: ArithmeticSettingsProps) {
   const [settings, setSettings] = useState(initialSettings);
   const [error, setError] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const settingsId = useId();
 
   const updateNumber = (
     key: "minOperand" | "maxOperand" | "questionCount" | "timeLimitSeconds" | "startingDifficulty",
@@ -31,23 +33,71 @@ export function ArithmeticSettingsForm({
     const result = arithmeticSettingsSchema.safeParse(settings);
     if (!result.success) {
       setError(result.error.issues[0]?.message ?? "请检查训练设置");
+      setShowSettings(true);
       return;
     }
     setError(null);
     onStart(result.data);
   };
 
+  const operationLabel = {
+    mixed: "混合运算",
+    add: "加法",
+    subtract: "减法",
+    multiply: "乘法",
+    divide: "除法",
+  }[settings.operation];
+
   return (
-    <Card className="arithmetic-settings">
-      <CardBody>
-        <div className="arithmetic-settings__intro">
-          <div>
-            <h2>准备一组适合你的题目</h2>
-            <p>已安全保留 {recordCount} 次训练记录。范围会随难度逐步扩展。</p>
-          </div>
-          <span className="arithmetic-level">起始难度 {settings.startingDifficulty}/5</span>
+    <form className="arithmetic-settings" onSubmit={submit}>
+      <section className="training-launch" aria-labelledby="arithmetic-launch-title">
+        <div className="arithmetic-launch__head">
+          <h2 id="arithmetic-launch-title">准备好一组题了</h2>
+          <p>已保留 {recordCount} 次训练记录。答得好，难度会自动往上走。</p>
         </div>
-        <form className="arithmetic-settings__form" onSubmit={submit}>
+        <ul className="training-launch__chips" aria-label="本组题目">
+          <li>{operationLabel}</li>
+          <li>
+            {settings.minOperand}–{settings.maxOperand}
+          </li>
+          <li>{settings.questionCount} 题</li>
+          <li>
+            {settings.timeLimitSeconds === 0 ? "不限时" : `限时 ${settings.timeLimitSeconds} 秒`}
+          </li>
+          <li>起始难度 {settings.startingDifficulty}/5</li>
+        </ul>
+        {error && !showSettings ? (
+          <p className="arithmetic-message arithmetic-message--error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button className="training-launch__start" isLoading={busy} size="lg" type="submit">
+          <Icon name="play" weight="fill" />
+          开始心算训练
+        </Button>
+        <div className="training-launch__footer">
+          <Button
+            aria-controls={settingsId}
+            aria-expanded={showSettings}
+            size="sm"
+            variant="quiet"
+            onClick={() => setShowSettings((open) => !open)}
+          >
+            <Icon name="sliders-horizontal" />
+            {showSettings ? "收起题目设置" : "调整题目"}
+          </Button>
+        </div>
+      </section>
+      <section
+        aria-label="题目设置"
+        className="training-settings"
+        hidden={!showSettings}
+        id={settingsId}
+      >
+        <div className="training-settings__header">
+          <h2>题目设置</h2>
+        </div>
+        <div className="training-settings__grid">
           <Select
             label="运算类型"
             options={[
@@ -107,39 +157,36 @@ export function ArithmeticSettingsForm({
             value={String(settings.startingDifficulty)}
             onChange={(event) => updateNumber("startingDifficulty", event.target.value)}
           />
-          <div className="arithmetic-settings__switches">
-            <Switch
-              checked={settings.allowNegativeResults}
-              label="允许负数结果"
-              onCheckedChange={(checked) =>
-                setSettings((current) => ({ ...current, allowNegativeResults: checked }))
-              }
-            />
-            <Switch
-              checked={settings.allowRemainders}
-              label="允许除法余数"
-              onCheckedChange={(checked) =>
-                setSettings((current) => ({ ...current, allowRemainders: checked }))
-              }
-            />
-            <Switch
-              checked={settings.showHints}
-              label="显示解题提示"
-              onCheckedChange={(checked) =>
-                setSettings((current) => ({ ...current, showHints: checked }))
-              }
-            />
-          </div>
-          {error ? (
-            <p className="arithmetic-message arithmetic-message--error" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <Button isLoading={busy} size="lg" type="submit">
-            开始口算训练
-          </Button>
-        </form>
-      </CardBody>
-    </Card>
+        </div>
+        <div className="training-settings__switches">
+          <Switch
+            checked={settings.allowNegativeResults}
+            label="允许负数结果"
+            onCheckedChange={(checked) =>
+              setSettings((current) => ({ ...current, allowNegativeResults: checked }))
+            }
+          />
+          <Switch
+            checked={settings.allowRemainders}
+            label="允许除法余数"
+            onCheckedChange={(checked) =>
+              setSettings((current) => ({ ...current, allowRemainders: checked }))
+            }
+          />
+          <Switch
+            checked={settings.showHints}
+            label="显示解题提示"
+            onCheckedChange={(checked) =>
+              setSettings((current) => ({ ...current, showHints: checked }))
+            }
+          />
+        </div>
+        {error && showSettings ? (
+          <p className="arithmetic-message arithmetic-message--error" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </section>
+    </form>
   );
 }

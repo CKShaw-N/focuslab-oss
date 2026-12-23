@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { recordModuleUsage } from "@/features/child-home/training-usage";
@@ -54,6 +54,23 @@ describe("TrainingCoach", () => {
     expect(screen.getByRole("region", { name: "训练小助手" })).toHaveTextContent("你知道吗");
     act(() => reportTrainingEvent({ moduleId: "memory-palace", type: "round-start" }));
     expect(screen.queryByRole("region", { name: "训练小助手" })).not.toBeInTheDocument();
+  });
+});
+
+describe("TrainingCoach placement", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("puts a round-end card under the result buttons instead of over them", async () => {
+    const { container } = render(
+      <>
+        <div className="coach-slot" data-coach-slot="" />
+        <TrainingCoach moduleId="memory-palace" />
+      </>,
+    );
+    act(() => reportTrainingEvent({ moduleId: "memory-palace", type: "round-end" }));
+    const slot = container.querySelector("[data-coach-slot]");
+    await waitFor(() => expect(slot?.querySelector(".training-coach-card")).not.toBeNull());
+    expect(document.querySelector(".training-coach .training-coach-card")).toBeNull();
   });
 });
 

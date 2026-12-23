@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { showFocusControls } from "./support/focus";
 
 const SCHULTE_STORAGE_KEY = "focuslab.schulte-grid.v1";
 const SCHULTE_STORAGE_VALUE = JSON.stringify({
@@ -62,6 +63,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/child/modules/schulte-grid");
+    await page.getByRole("button", { name: "更多设置" }).click();
     await page.getByLabel("方格尺寸").selectOption("15");
     await page.getByRole("button", { name: "开始训练", exact: true }).click();
     const focus = page.getByRole("dialog", { name: "舒尔特专注训练" });
@@ -89,9 +91,12 @@ for (const viewport of [
       .toBe(true);
     await expect(focus.getByRole("button", { name: "数字 1", exact: true })).toBeVisible();
     page.once("dialog", (dialog) => dialog.dismiss());
+    await showFocusControls(focus);
     await focus.getByRole("button", { name: "退出训练", exact: true }).click();
-    await expect(focus.getByRole("button", { name: "继续", exact: true })).toBeVisible();
+    // Choosing to stay carries the round on.
+    await expect(focus.getByRole("button", { name: "数字 1", exact: true })).toBeVisible();
     page.once("dialog", (dialog) => dialog.accept());
+    await showFocusControls(focus);
     await focus.getByRole("button", { name: "退出训练", exact: true }).click();
     await expect(focus).toHaveCount(0);
     await expect(page.getByLabel("方格尺寸")).toBeVisible();
@@ -103,6 +108,7 @@ for (const viewport of requiredViewports) {
   test(`15×15 stays within ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/child/modules/schulte-grid");
+    await page.getByRole("button", { name: "更多设置" }).click();
     await page.getByLabel("方格尺寸").selectOption("15");
 
     const grid = page.getByRole("group", { name: "15乘15舒尔特方格" });
@@ -125,6 +131,7 @@ for (const viewport of requiredViewports) {
 
 test("15×15 contains the complete 1 through 225 range without duplicates", async ({ page }) => {
   await page.goto("/child/modules/schulte-grid");
+  await page.getByRole("button", { name: "更多设置" }).click();
   await page.getByLabel("方格尺寸").selectOption("15");
   const grid = page.getByRole("group", { name: "15乘15舒尔特方格" });
   const values = await grid
@@ -140,6 +147,7 @@ test("15×15 contains the complete 1 through 225 range without duplicates", asyn
 test("layout recalculates after the browser viewport changes", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/child/modules/schulte-grid");
+  await page.getByRole("button", { name: "更多设置" }).click();
   await page.getByLabel("方格尺寸").selectOption("15");
   const grid = page.getByRole("group", { name: "15乘15舒尔特方格" });
   const desktopWidth = (await grid.boundingBox())?.width;
@@ -173,13 +181,15 @@ test("an administrator can disable a large grid size", async ({ page }) => {
   await useRole(page, "child");
   await page.goto("/child/modules/schulte-grid");
 
+  await page.getByRole("button", { name: "更多设置" }).click();
   await expect(page.getByRole("option", { name: "15×15" })).toBeDisabled();
 });
 
 test("a child can complete the first target of reverse mode", async ({ page }) => {
   await page.goto("/child/modules/schulte-grid");
+  await page.getByRole("button", { name: "更多设置" }).click();
   await page.getByLabel("训练模式").selectOption("reverse-sequence");
-  await expect(page.getByText("9", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "数字 9" })).toBeVisible();
   await page.getByRole("button", { name: "开始训练" }).click();
   await page.getByRole("button", { name: "数字 9" }).click();
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
@@ -192,6 +202,7 @@ test("an administrator can disable a training mode", async ({ page }) => {
   await useRole(page, "child");
   await page.goto("/child/modules/schulte-grid");
 
+  await page.getByRole("button", { name: "更多设置" }).click();
   await expect(page.getByRole("option", { name: "随机目标" })).toBeDisabled();
 });
 

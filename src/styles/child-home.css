@@ -15,18 +15,68 @@ body:has(.app-shell--child) {
   max-width: none;
 }
 
+/* Child pages: the portal navigation is a row of pills above the content. */
 .app-shell--child .sidebar {
+  position: static;
+  align-self: auto;
+  display: flex;
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6) 0;
+  border: 0;
+  background: transparent;
+}
+
+.app-shell--child .sidebar__eyebrow {
   position: absolute;
   width: 1px;
   height: 1px;
-  min-height: 0;
-  margin: -1px;
   overflow: hidden;
-  padding: 0;
-  border: 0;
-  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.app-shell--child .sidebar nav {
+  width: 100%;
+}
+
+.app-shell--child .sidebar__list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell--child .sidebar__link {
+  display: inline-flex;
+  width: auto;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.app-shell--child .sidebar__link[aria-current="page"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* The to-do list and notebook have their own side rail. */
+.app-shell--child:has(.notebook-workspace, .task-workspace) .sidebar {
+  display: none;
 }
 
 .app-shell--child .main-content {
@@ -509,6 +559,12 @@ body:has(.app-shell--child) {
     display: none;
   }
 
+  /* 手机上推荐卡占满第一屏，往上滑后折成顶部的细条。 */
+  .hero-training-card {
+    /* 底部留出番茄钟按钮的位置 */
+    min-height: max(26rem, calc(100svh - var(--hero-first-screen-offset, 11rem) - 4.5rem));
+  }
+
   .module-card,
   :root[data-theme="performance-matrix"] .module-card {
     min-height: 7rem;
@@ -532,5 +588,423 @@ body:has(.app-shell--child) {
   .child-module-placeholder {
     grid-template-columns: 1fr;
     padding: var(--space-6);
+  }
+}
+
+/* 推荐卡折起后的细条，只在手机上出现 */
+.hero-training-bar {
+  display: none;
+}
+
+.hero-training-bar__icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-primary);
+}
+
+.hero-training-bar__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hero-training-bar__text small {
+  color: var(--color-on-primary-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-bold);
+}
+
+.hero-training-bar__text strong {
+  overflow: hidden;
+  font-size: var(--font-size-lg, 1.125rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-training-bar__action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-training-bar {
+    transition: none;
+  }
+}
+
+/* 今天做什么 */
+.today-plan {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.today-plan__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.today-plan__head h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.today-plan__head span {
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.today-plan__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-plan__item {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.today-plan__item:hover {
+  border-color: var(--color-primary-border);
+}
+
+.today-plan__icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-primary);
+  font-size: 1.25rem;
+}
+
+.today-plan__text {
+  display: grid;
+  min-width: 0;
+}
+
+.today-plan__text span {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}
+
+.today-plan li[data-done="true"] .today-plan__item {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+.today-plan li[data-done="true"] .today-plan__icon {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.today-plan li[data-done="true"] strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-primary);
+}
+
+/* Practice streak under "今天做什么". */
+.today-plan__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.today-plan__streak .app-icon {
+  color: var(--color-warning);
+}
+
+.today-plan__streak[data-today="true"] {
+  border-color: var(--color-primary-border);
+  color: var(--color-ink);
+}
+
+/* Everything on today's list is done: a short celebration. */
+.today-plan[data-all-done="true"] {
+  border-color: var(--color-primary-border);
+  background:
+    linear-gradient(135deg, var(--color-primary-soft), transparent 60%), var(--color-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today-plan[data-all-done="true"] .today-plan__head span {
+    display: inline-block;
+    animation: today-plan-cheer 700ms ease-out 1;
+  }
+}
+
+@keyframes today-plan-cheer {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.today-plan__streak[data-badge="true"] {
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+/* This week's practice: Monday to Sunday. */
+.today-plan__week {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-plan__week li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.today-plan__week-dot {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: 50%;
+}
+
+.today-plan__week li[data-state="done"] .today-plan__week-dot {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.today-plan__week li[data-state="rest"] .today-plan__week-dot {
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
+}
+
+.today-plan__week li[data-state="today"] .today-plan__week-dot {
+  border: 2px solid var(--color-primary);
+}
+
+.today-plan__week li[data-state="today"],
+.today-plan__week li[data-state="done"] {
+  color: var(--color-ink);
+}
+
+.today-plan__week li[data-state="missed"] .today-plan__week-dot {
+  opacity: 0.5;
+}
+
+.today-plan__rest {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+/* 我的进步: best and latest results with a tiny trend line. */
+.my-progress {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.my-progress h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.my-progress ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-progress__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.my-progress__row:hover,
+.my-progress__row:focus-visible {
+  border-color: var(--color-border-hover);
+}
+
+.my-progress__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-primary);
+}
+
+.my-progress__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+}
+
+.my-progress__text strong {
+  color: var(--color-ink);
+  font-size: var(--font-size-md, 1rem);
+}
+
+.my-progress__change {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.my-progress__trend {
+  width: 4rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.my-progress__trend polyline {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 48rem) {
+  .hero-training-bar {
+    position: fixed;
+    top: calc(var(--child-header-height, 4.5rem) + var(--space-2));
+    right: var(--mobile-page-padding);
+    left: var(--mobile-page-padding);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--gradient-primary);
+    box-shadow: var(--shadow-md);
+    color: var(--color-on-primary);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-1rem);
+    transition:
+      opacity var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .hero-training-bar[data-folded="true"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* 手机上三个导航按钮排成一行，不再挤到第二行。 */
+@media (max-width: 30rem) {
+  .app-shell--child .sidebar {
+    padding-inline: var(--mobile-page-padding);
+  }
+
+  .app-shell--child .sidebar__list {
+    flex-wrap: nowrap;
+  }
+
+  .app-shell--child .sidebar__list > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-shell--child .sidebar__link {
+    width: 100%;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 23rem) {
+  .app-shell--child .sidebar__link .app-icon {
+    display: none;
+  }
+}
+
+/* 手机上训练说明可以排两行，开始按钮只留一个箭头，不再把说明截断。 */
+@media (max-width: 30rem) {
+  .module-card__description {
+    -webkit-line-clamp: 2;
+  }
+
+  .module-card__action .app-icon:first-child:not(:last-child) {
+    display: none;
   }
 }

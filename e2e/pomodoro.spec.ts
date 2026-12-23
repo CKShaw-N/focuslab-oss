@@ -6,7 +6,7 @@ test("custom durations sync across tabs and completion is counted once", async (
 }) => {
   await page.goto("/child");
   await page.getByRole("button", { name: "番茄钟", exact: true }).click();
-  await page.getByText("自定义时长", { exact: true }).click();
+  await page.getByRole("button", { name: "时长设置" }).click();
   await page.getByLabel("专注时长", { exact: true }).fill("10");
   await page.getByLabel("短休息时长", { exact: true }).fill("2");
   await page.getByLabel("长休息时长", { exact: true }).fill("8");
@@ -15,11 +15,13 @@ test("custom durations sync across tabs and completion is counted once", async (
   const other = await context.newPage();
   await other.goto("/child");
   await other.getByRole("button", { name: "番茄钟", exact: true }).click();
+  await other.getByRole("button", { name: "时长设置" }).click();
   await expect(other.getByLabel("专注时长", { exact: true })).toHaveValue("10");
   await page.getByRole("button", { name: "开始番茄钟" }).click();
   await other.bringToFront();
-  await expect(other.getByRole("button", { name: "暂停番茄钟" })).toBeVisible();
   await expect(other.getByRole("button", { name: "保存番茄钟设置" })).toBeDisabled();
+  await other.getByRole("button", { name: "返回计时" }).click();
+  await expect(other.getByRole("button", { name: "暂停番茄钟" })).toBeVisible();
   await other.getByRole("button", { name: "暂停番茄钟" }).click();
   await page.bringToFront();
   await expect(page.getByRole("button", { name: "继续番茄钟" })).toBeVisible();

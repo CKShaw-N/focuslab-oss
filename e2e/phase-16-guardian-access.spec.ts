@@ -28,7 +28,7 @@ test("guardian navigation combines child support and platform management", async
   await page.goto("/parent");
 
   await expect(page.getByRole("navigation", { name: "监护人中心导航" })).toBeVisible();
-  for (const name of ["监护概览", "训练任务", "模块权限", "成长报告", "平台模块"]) {
+  for (const name of ["监护概览", "训练任务", "训练权限", "成长报告", "账户与设置"]) {
     await expect(page.getByRole("link", { name })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: "管理后台" })).toHaveCount(0);

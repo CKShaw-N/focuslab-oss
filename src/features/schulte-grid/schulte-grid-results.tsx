@@ -1,4 +1,5 @@
-import { Badge, Button } from "@/components/ui";
+import { useEffect, useRef } from "react";
+import { SessionEnd } from "@/components/training";
 import type {
   SchulteModeResult,
   SchulteSessionState,
@@ -15,38 +16,73 @@ export interface SchulteGridResultSummary {
 
 export interface SchulteGridResultsProps {
   readonly onSave: () => void;
+  readonly onAgain: () => void;
   readonly result: SchulteGridResultSummary;
   readonly saved: boolean;
   readonly saving: boolean;
+  readonly saveFailed: boolean;
   readonly session: SchulteSessionState;
+  /** Best earlier time for the same mode and size, if any. */
+  readonly previousBestMs: number | null;
 }
 
 function formatMilliseconds(value: number): string {
   return `${(value / 1000).toFixed(1)} 秒`;
 }
 
-function fatigueTrendLabel(trend: SchulteTrainingAnalysis["fatigueTrend"]): string {
-  if (trend === "faster") return "后半段更快";
-  if (trend === "slower") return "后半段更慢";
-  return "节奏稳定";
+function highlightLine(elapsedMs: number, previousBestMs: number | null): string {
+  if (previousBestMs === null) return "第一次完成这个难度，记住这个成绩吧！";
+  const diff = (previousBestMs - elapsedMs) / 1000;
+  if (diff >= 0.1) return `比之前最好成绩快了 ${diff.toFixed(1)} 秒，新纪录！`;
+  if (diff > -1) return "和之前最好成绩差不多，很稳！";
+  return `离最好成绩还差 ${(-diff).toFixed(1)} 秒，再来一次试试？`;
 }
 
 export function SchulteGridResults({
+  onAgain,
   onSave,
+  previousBestMs,
   result,
+  saveFailed,
   saved,
   saving,
   session,
 }: SchulteGridResultsProps) {
+  // Save the finished round once, by itself, so the child can go straight on.
+  const autoSaved = useRef(false);
+  useEffect(() => {
+    if (autoSaved.current || saved || saving) return;
+    autoSaved.current = true;
+    onSave();
+  }, [onSave, saved, saving]);
   return (
-    <section className="schulte-results" aria-labelledby="schulte-results-title">
-      <div>
-        <Badge tone="success">训练完成</Badge>
-        <h2 id="schulte-results-title">本次结果</h2>
-        <p>
-          {result.modeResult.headline}：{result.modeResult.summary}
-        </p>
-      </div>
+    <SessionEnd
+      details={<SchulteDetails result={result} session={session} />}
+      facts={[
+        { label: "用时", value: formatMilliseconds(session.elapsedBeforeRunMs) },
+        { label: "正确率", value: `${result.accuracy}%` },
+      ]}
+      highlight={highlightLine(session.elapsedBeforeRunMs, previousBestMs)}
+      onAgain={onAgain}
+      onRetrySave={onSave}
+      saveState={saving ? "saving" : saved ? "saved" : saveFailed ? "failed" : null}
+      titleId="schulte-results-title"
+    />
+  );
+}
+
+function SchulteDetails({
+  result,
+  session,
+}: {
+  readonly result: SchulteGridResultSummary;
+  readonly session: SchulteSessionState;
+}) {
+  return (
+    <div className="schulte-results">
+      <p>
+        {result.modeResult.headline}：{result.modeResult.summary}
+      </p>
       <dl>
         <div>
           <dt>总用时</dt>
@@ -56,51 +92,8 @@ export function SchulteGridResults({
           <dt>正确率</dt>
           <dd>{result.accuracy}%</dd>
         </div>
-        <div>
-          <dt>平均点击</dt>
-          <dd>{formatMilliseconds(result.averageClickMs)}</dd>
-        </div>
-        <div>
-          <dt>最慢点击</dt>
-          <dd>{formatMilliseconds(result.slowestClickMs)}</dd>
-        </div>
       </dl>
-      <section className="schulte-analysis" aria-labelledby="schulte-analysis-title">
-        <h3 id="schulte-analysis-title">训练节奏分析</h3>
-        <div className="schulte-analysis__metrics">
-          <p>
-            前半段平均 <strong>{formatMilliseconds(result.analysis.firstHalfAverageMs)}</strong>
-          </p>
-          <p>
-            后半段平均 <strong>{formatMilliseconds(result.analysis.secondHalfAverageMs)}</strong>
-          </p>
-          <p>
-            节奏变化
-            <strong>
-              {fatigueTrendLabel(result.analysis.fatigueTrend)}（
-              {result.analysis.fatigueChangePercent > 0 ? "+" : ""}
-              {result.analysis.fatigueChangePercent}%）
-            </strong>
-          </p>
-          <p>
-            中断次数 <strong>{result.analysis.interruptionCount}</strong>
-          </p>
-        </div>
-        <p>
-          错误位置：
-          {result.analysis.errorPositions.length === 0
-            ? "本次没有错误位置"
-            : result.analysis.errorPositions
-                .map((position) => `${position.targetLabel}（${position.errors} 次）`)
-                .join("、")}
-        </p>
-        <p className="schulte-analysis__disclaimer">
-          本分析仅描述本次训练中的点击节奏和操作情况，不构成医学或健康诊断。
-        </p>
-      </section>
-      <Button disabled={saved} isLoading={saving} onClick={onSave}>
-        {saved ? "训练已保存" : "保存本次训练"}
-      </Button>
-    </section>
+      <p className="schulte-results__note">节奏分析等更详细的数据在家长端的“成长报告”里。</p>
+    </div>
   );
 }

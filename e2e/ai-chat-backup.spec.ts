@@ -28,13 +28,11 @@ test("pending replies preserve editing and full backups reject additions without
       content: `副本${i}`,
       edited: true,
     }));
-    await page
-      .getByLabel("导入对话备份", { exact: true })
-      .setInputFiles({
-        name: "chat.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify({ format: "focuslab-ai-chat", version: 1, messages })),
-      });
+    await page.getByLabel("导入对话备份", { exact: true }).setInputFiles({
+      name: "chat.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ format: "focuslab-ai-chat", version: 1, messages })),
+    });
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "确认恢复对话" }).click();
   };

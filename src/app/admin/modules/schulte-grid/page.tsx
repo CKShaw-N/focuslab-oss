@@ -12,7 +12,7 @@ export default function AdminSchulteGridSettingsPage() {
     <>
       <PageHeader
         description="控制儿童端可选择的方格尺寸和训练模式。每组至少保留一项，修改不会删除历史训练记录。"
-        eyebrow="监护人中心 · 训练设置"
+        eyebrow="训练设置"
         title="舒尔特方格设置"
       />
       <SchulteGridSettings />

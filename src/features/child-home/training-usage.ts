@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { PRACTICE_DAY_MIN_SECONDS, markPracticeDay } from "./practice-days";
+
 /**
  * How long the child has spent inside each training module today, kept in this browser.
  * The parent's daily and per-session limits are checked against it while a module is open,
@@ -96,6 +98,11 @@ export function recordModuleUsage(
   } catch {
     // Storage full or blocked: still enforce limits for this page with the in-memory value.
   }
+  const totalSeconds = Object.values(updated.modules).reduce(
+    (sum, entry) => sum + entry.usedSeconds,
+    0,
+  );
+  if (totalSeconds >= PRACTICE_DAY_MIN_SECONDS) markPracticeDay(storage, nowMs);
   return toModuleUsage(next, nowMs);
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { LoadingState } from "@/components/ui";
 
 /** Keep short permission checks quiet, without mounting protected training content. */
-export function TrainingAccessLoading({ label = "正在检查训练权限" }: { label?: string }) {
+export function TrainingAccessLoading({ label = "正在打开训练" }: { label?: string }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 300);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFold, showFocusControls } from "./support/focus";
 
 test("mobile language learning saves results and retries only incorrect items", async ({
   page,
@@ -36,6 +37,7 @@ test("mobile language learning saves results and retries only incorrect items", 
   await page.getByRole("button", { name: "查看结果" }).click();
   await expect(page.getByRole("status")).toHaveText("学习记录已自动保存");
   await page.reload();
+  await openFold(page, "最近学习记录");
   await expect(page.getByText(/日常问候 · 7\/8 题/)).toBeVisible();
   await expect(page.getByText(/日常问候 · 1\/1 题/)).toBeVisible();
   await page.getByRole("combobox", { name: "课程", exact: true }).selectOption("1");
@@ -65,19 +67,21 @@ test("course search and ending a session preserve the saved library", async ({ p
   await page.goto("/child/modules/language-learning");
   const search = page.getByRole("searchbox", { name: "搜索课程或词句" });
   await search.fill("water");
-  await expect(page.getByText("找到 1 个课程。当前选择不会自动改变。")).toBeVisible();
+  await expect(page.getByText("找到 1 个课程，选好后再开始。")).toBeVisible();
   await page.getByRole("combobox", { name: "课程", exact: true }).selectOption("1");
   await search.fill("无匹配词句");
-  await expect(page.getByText("找到 0 个课程。当前选择不会自动改变。")).toBeVisible();
+  await expect(page.getByText("找到 0 个课程，选好后再开始。")).toBeVisible();
   await search.fill("");
   await page.getByRole("button", { name: "开始学习", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Book", exact: true })).toBeVisible();
   page.once("dialog", (dialog) => dialog.dismiss());
+  await showFocusControls(page);
   await page.getByRole("button", { name: "结束本轮练习" }).click();
   await expect(page.getByRole("heading", { name: "Book", exact: true })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
+  await showFocusControls(page);
   await page.getByRole("button", { name: "结束本轮练习" }).click();
-  await expect(page.getByRole("heading", { name: "选择课程" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "换一课" })).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem("focuslab.language-learning.v1")),
   ).toBeNull();
@@ -104,6 +108,7 @@ test("missing historical course keeps records but disables wrong-item review", a
     ),
   );
   await page.goto("/child/modules/language-learning");
+  await openFold(page, "最近学习记录");
   await expect(page.getByRole("button", { name: "复习这次错题（1）", exact: true })).toBeDisabled();
   await expect(page.getByText("原课程已删除或内容不匹配，历史成绩仍保留。")).toBeVisible();
   await expect(page.getByText(/已删除课程 · 0\/1 题/)).toBeVisible();

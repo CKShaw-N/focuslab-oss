@@ -4,125 +4,417 @@
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 40;
 }
+
+.pomodoro-launcher {
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-control);
+}
+
+.pomodoro-launcher .app-icon {
+  color: var(--color-primary);
+  font-size: 1.25rem;
+}
+
+.pomodoro-launcher.button--primary .app-icon {
+  color: inherit;
+}
+
+/* 手机上没在计时的时候，番茄钟只留一个圆形小图标，少挡内容。 */
+@media (max-width: 48rem) {
+  .pomodoro-launcher[data-idle="true"] {
+    width: 3.25rem;
+    min-width: 0;
+    height: 3.25rem;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pomodoro-launcher[data-idle="true"] .pomodoro-launcher__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .pomodoro-panel {
   display: grid;
-  gap: var(--space-3);
-  width: min(320px, calc(100vw - 24px));
+  gap: var(--space-4);
+  width: min(22rem, calc(100vw - 24px));
   max-height: calc(100dvh - 40px);
   overflow: auto;
-  border: 1px solid #60654d;
-  border-radius: 16px;
-  padding: var(--space-4);
-  background: #151810;
-  color: #f5f5ef;
-  box-shadow: 0 8px 32px #0008;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lg);
 }
+
 .pomodoro-panel p {
   margin: 0;
-  font-size: 0.875rem;
 }
+
 .pomodoro-panel__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
-.pomodoro-panel__header > div {
+
+.pomodoro-panel__header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.pomodoro-panel__header h2 .app-icon {
+  color: var(--color-primary);
+  font-size: 1.375rem;
+}
+
+.pomodoro-panel__header .icon-button {
+  margin: calc(var(--space-2) * -1);
+}
+
+.pomodoro-panel__face {
   display: grid;
-  gap: 2px;
+  justify-items: center;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
 }
-.pomodoro-panel__header .button {
-  min-height: 2.25rem;
+
+.pomodoro-panel__phase {
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
-.pomodoro-panel__phase,
-.pomodoro-panel__hint {
-  color: var(--color-ink-muted);
-  font-size: var(--font-size-xs);
-}
+
 .pomodoro-clock {
   display: block;
-  text-align: center;
-  font-size: 3rem;
-  line-height: 1.1;
+  font-size: clamp(3.5rem, 14vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.pomodoro-panel__notice {
-  text-align: center;
-  color: var(--color-primary);
+
+.pomodoro-panel__count,
+.pomodoro-panel__muted {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
 }
-.pomodoro-panel__error {
-  color: var(--color-danger);
-}
-.pomodoro-panel__actions {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: var(--space-2);
-}
+
 .pomodoro-panel__topic {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  text-align: center;
+  font-size: var(--font-size-sm);
 }
+
+.pomodoro-panel__topic strong {
+  font-weight: var(--font-weight-bold);
+}
+
 .pomodoro-panel__topic a {
   color: var(--color-primary);
-  font-size: var(--font-size-xs);
 }
-.pomodoro-panel__topic-form {
-  display: grid;
-  gap: var(--space-1);
-}
-.pomodoro-panel__topic-form label {
-  font-size: var(--font-size-xs);
-  color: var(--color-ink-muted);
-}
-.pomodoro-panel__row {
-  display: flex;
-  gap: var(--space-2);
-}
-.pomodoro-panel__row .input {
-  flex: 1;
-  min-width: 0;
-}
-.pomodoro-panel__settings {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-2);
-}
-.pomodoro-panel__settings summary {
-  cursor: pointer;
+
+.pomodoro-panel__notice {
+  text-align: center;
+  color: var(--color-primary);
   font-size: var(--font-size-sm);
-  color: var(--color-ink-muted);
 }
-.pomodoro-panel__settings form {
-  margin-top: var(--space-2);
+
+.pomodoro-panel__error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
 }
-.pomodoro-panel__settings fieldset {
-  display: grid;
+
+.pomodoro-panel__primary {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: var(--font-size-md);
+}
+
+.pomodoro-panel__links {
+  display: flex;
+  justify-content: space-around;
   gap: var(--space-2);
+}
+
+.pomodoro-panel__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pomodoro-panel__label {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.pomodoro-panel__form .input:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+.pomodoro-panel__form-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.pomodoro-panel__durations {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   border: 0;
   padding: 0;
 }
-.pomodoro-panel__settings legend {
-  padding: 0;
-  margin-bottom: var(--space-2);
-}
-.pomodoro-panel__durations {
+
+.pomodoro-panel__duration {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: 1fr 5rem auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--font-weight-medium);
 }
-.pomodoro-panel__durations label {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-ink-muted);
-}
-.pomodoro-panel__durations .input {
+
+.pomodoro-panel__duration .input {
   width: 100%;
   text-align: center;
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
 }
-.pomodoro-panel__settings fieldset .button {
-  justify-self: start;
+
+.pomodoro-panel__unit {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.pomodoro-panel__hint,
+.pomodoro-panel__footnote {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+.pomodoro-panel__duration .input {
+  appearance: textfield;
+}
+
+.pomodoro-panel__duration .input::-webkit-inner-spin-button,
+.pomodoro-panel__duration .input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* On phones the floating launcher sits over the page; leave room at the end so the
+   last card can scroll out from under it. */
+@media (max-width: 720px) {
+  #main-content {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Focus tree: grows while the focus round runs (idea from Forest). */
+.focus-tree {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.focus-tree__soil {
+  fill: rgb(255 255 255 / 12%);
+}
+
+.focus-tree__seed {
+  fill: #b98a5a;
+}
+
+.focus-tree__trunk {
+  stroke: #b98a5a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.focus-tree__leaf,
+.focus-tree__crown {
+  fill: var(--color-primary);
+  transition:
+    r 400ms ease,
+    cy 400ms ease;
+}
+
+.focus-tree[data-wilted="true"] {
+  filter: grayscale(0.9);
+  opacity: 0.6;
+  transform: rotate(-8deg);
+}
+
+.focus-forest {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}
+
+.focus-forest__trees {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 1.25rem;
+}
+
+.focus-forest__tree {
+  width: 1rem;
+  height: 1.25rem;
+}
+
+.focus-forest__tree path {
+  stroke: #b98a5a;
+  stroke-width: 2;
+}
+
+.focus-forest__tree circle {
+  fill: var(--color-primary);
+}
+
+/* Planet theme: an original little world that fills up while the child focuses. */
+.focus-tree,
+.focus-planet {
+  width: 6rem;
+  height: 6rem;
+}
+
+.focus-planet__stars circle {
+  fill: rgb(255 255 255 / 55%);
+}
+
+.focus-planet__body {
+  fill: #5b6bb5;
+}
+
+.focus-planet__crater {
+  fill: rgb(255 255 255 / 14%);
+}
+
+.focus-planet__grass {
+  fill: #6fcf6a;
+}
+
+.focus-planet__flowers circle {
+  fill: #ffd166;
+}
+
+.focus-planet__flowers circle:nth-child(2) {
+  fill: #ff8fab;
+}
+
+.focus-planet__house rect:first-child {
+  fill: #f4e9d8;
+}
+
+.focus-planet__house path {
+  fill: #e07a5f;
+}
+
+.focus-planet__window {
+  fill: #ffd166;
+}
+
+.focus-planet__lamp path {
+  stroke: #c9c9c9;
+  stroke-width: 1.2;
+}
+
+.focus-planet__light {
+  fill: #ffe08a;
+  filter: drop-shadow(0 0 3px #ffe08a);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-planet__twinkle {
+    animation: focus-planet-twinkle 1.8s ease-in-out infinite alternate;
+  }
+
+  .focus-planet__twinkle:nth-child(4) {
+    animation-delay: 0.6s;
+  }
+
+  .focus-planet__twinkle:nth-child(5) {
+    animation-delay: 1.2s;
+  }
+}
+
+@keyframes focus-planet-twinkle {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.focus-planet[data-wilted="true"] {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.focus-planet[data-wilted="true"] .focus-planet__window {
+  fill: #333;
+}
+
+.focus-forest__planet circle {
+  fill: #5b6bb5;
+}
+
+.focus-forest__planet path {
+  fill: none;
+  stroke: #6fcf6a;
+  stroke-width: 1.5;
+}
+
+.focus-forest__planet {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Choose how focus looks: tree or planet. */
+.focus-theme-picker {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.focus-theme-picker button {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.focus-theme-picker button[aria-pressed="true"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-ink);
 }

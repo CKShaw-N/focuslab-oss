@@ -4,6 +4,12 @@ import { z } from "zod";
 
 import { guardianPasswordHashSchema, guardianPasswordSchema } from "@/schemas";
 
+import {
+  guardianCredentialsPath,
+  readStoredGuardianCredentials,
+  type StoredGuardianCredentials,
+} from "./guardian-local-credentials";
+
 export const GUARDIAN_SESSION_COOKIE = "focuslab_guardian_session";
 export const GUARDIAN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 
@@ -81,12 +87,30 @@ export function verifyGuardianSessionToken(
 
 export function readGuardianSessionConfiguration(
   environment: Readonly<Record<string, string | undefined>> = process.env,
+  readStored: (
+    path: string,
+  ) => Pick<
+    StoredGuardianCredentials,
+    "passwordHash" | "sessionSecret"
+  > | null = readStoredGuardianCredentials,
 ): GuardianSessionConfiguration | null {
   const parsed = guardianSessionEnvironmentSchema.safeParse({
     FOCUSLAB_GUARDIAN_PASSWORD_HASH: environment.FOCUSLAB_GUARDIAN_PASSWORD_HASH,
     FOCUSLAB_GUARDIAN_SESSION_SECRET: environment.FOCUSLAB_GUARDIAN_SESSION_SECRET,
   });
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    // Server settings win; the file from the in-page first-time setup is the fallback.
+    if (
+      environment.FOCUSLAB_GUARDIAN_PASSWORD_HASH ||
+      environment.FOCUSLAB_GUARDIAN_SESSION_SECRET
+    ) {
+      return null;
+    }
+    const stored = readStored(guardianCredentialsPath(environment));
+    return stored
+      ? { passwordHash: stored.passwordHash, sessionSecret: stored.sessionSecret }
+      : null;
+  }
   return {
     passwordHash: parsed.data.FOCUSLAB_GUARDIAN_PASSWORD_HASH,
     sessionSecret: parsed.data.FOCUSLAB_GUARDIAN_SESSION_SECRET,
@@ -113,4 +137,3 @@ export async function isGuardianAuthenticated(): Promise<boolean> {
     configuration.sessionSecret,
   );
 }
-

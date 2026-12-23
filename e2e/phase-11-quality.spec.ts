@@ -47,6 +47,7 @@ test("a parent can deny 15×15 while retaining other Schulte sizes", async ({ pa
 
   await useRole(page, "child");
   await page.goto("/child/modules/schulte-grid");
+  await page.getByRole("button", { name: "更多设置" }).click();
   await expect(page.getByRole("option", { name: "15×15" })).toBeDisabled();
 
   await useRole(page, "parent");
@@ -67,6 +68,7 @@ test("a completed 15×15 session is saved as a validated record", async ({ page 
   );
   await useRole(page, "child");
   await page.goto("/child/modules/schulte-grid");
+  await page.getByRole("button", { name: "更多设置" }).click();
   await page.getByLabel("方格尺寸").selectOption("15");
   await page.getByRole("button", { name: "开始训练" }).click();
 
@@ -82,9 +84,8 @@ test("a completed 15×15 session is saved as a validated record", async ({ page 
     }
   });
 
-  await expect(page.getByRole("heading", { name: "本次结果" })).toBeVisible();
-  await page.getByRole("button", { name: "保存本次训练" }).click();
-  await expect(page.getByRole("button", { name: "训练已保存" })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "做完啦！" })).toBeVisible();
+  await expect(page.getByText("成绩已自动保存")).toBeVisible();
 
   const raw = await page.evaluate(
     (storageKey) => window.localStorage.getItem(storageKey),
@@ -157,12 +158,12 @@ test("loading remains announced on a slow permission request and skip navigation
 
   try {
     await page.goto("/child/modules/arithmetic");
-    await expect(page.getByRole("status").filter({ hasText: "正在检查训练权限" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "口算训练" })).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "正在打开训练" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "心算训练" })).toHaveCount(0);
   } finally {
     releaseAccess();
   }
-  await expect(page.getByRole("heading", { name: "口算训练" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "心算训练" })).toBeVisible();
 
   await page.keyboard.press("Home");
   await page.keyboard.press("Tab");

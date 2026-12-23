@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useTrainingFocus } from "@/features/training-focus/use-training-focus";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Badge, Button, LoadingState, Select, Switch } from "@/components/ui";
+import { FocusBar, TrainingPageHeader } from "@/components/training";
+import { Button, Icon, LoadingState, Select, Switch } from "@/components/ui";
 import { useChildTrainingPermission } from "@/features/child-home";
 import { evaluateTrainingAccess, permissionDenialLabels } from "@/permissions";
 import {
@@ -89,6 +89,9 @@ export function SchulteGridTrainer({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [settings, setSettings] = useState<SchulteSettings | null>(null);
   const [session, setSession] = useState<SchulteSessionState | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [pastRecords, setPastRecords] = useState<readonly SchulteTrainingRecord[]>([]);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [showCompletedCells, setShowCompletedCells] = useState(false);
   const [clockMs, setClockMs] = useState(0);
   const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
@@ -139,14 +142,15 @@ export function SchulteGridTrainer({
         setSettings({ enabledSizes, enabledModes });
         setSession(newSession(size, mode));
         setUsedTodayMinutes(usedMinutesOnLocalDay(snapshot.records, now()));
+        setPastRecords(snapshot.records);
         setError(
-          snapshot.recoveredFromInvalidStorage ? "检测到无效训练配置，已恢复安全默认值。" : null,
+          snapshot.recoveredFromInvalidStorage ? "之前的设置读不出来，已经换回默认设置。" : null,
         );
         setShowDataBackup(snapshot.recoveredFromInvalidStorage);
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(errorMessage(loadError, "无法加载舒尔特训练配置"));
+          setError(errorMessage(loadError, "舒尔特方格暂时打不开"));
           setShowDataBackup(true);
         }
       });
@@ -236,6 +240,7 @@ export function SchulteGridTrainer({
     });
     setClockMs(0);
     setSavedRecordId(null);
+    setSaveFailed(false);
     setError(null);
   }, [dispatch, now, random, session]);
 
@@ -251,6 +256,14 @@ export function SchulteGridTrainer({
       modeResult: strategy.createResult(analysis),
     };
   }, [session]);
+
+  const previousBestMs = useMemo(() => {
+    const times = pastRecords
+      .filter((record) => record.mode === session?.mode && record.gridSize === session?.size)
+      .filter((record) => record.id !== savedRecordId)
+      .map((record) => record.durationMs);
+    return times.length > 0 ? Math.min(...times) : null;
+  }, [pastRecords, savedRecordId, session?.mode, session?.size]);
 
   if (!settings || !session) {
     return error ? (
@@ -329,17 +342,108 @@ export function SchulteGridTrainer({
       );
       await activeRepository.saveRecord(record);
       setSavedRecordId(record.id);
+      setSaveFailed(false);
     } catch (saveError: unknown) {
+      setSaveFailed(true);
       setError(errorMessage(saveError, "无法保存本次训练"));
     } finally {
       setSaving(false);
     }
   };
 
+  const actionButtons = (
+    <>
+      {session.status === "ready" ? (
+        <Button
+          size="lg"
+          onClick={() => {
+            const currentTime = now();
+            if (parentPolicy) {
+              const decision = evaluateTrainingAccess(parentPolicy, {
+                moduleId: "schulte-grid",
+                mode: session.mode,
+                nowMs: currentTime,
+                size: session.size,
+                usedTodayMinutes,
+              });
+              if (!decision.allowed) {
+                setError(permissionDenialLabels[decision.reason]);
+                return;
+              }
+            }
+            setFocusInPlace(
+              trainerRef.current !== null && document.fullscreenElement === trainerRef.current,
+            );
+            setClockMs(currentTime);
+            dispatch({ type: "start", nowMs: currentTime });
+            reportTrainingEvent({ moduleId: "schulte-grid", type: "round-start" });
+          }}
+        >
+          开始训练
+        </Button>
+      ) : null}
+      {session.status === "running" ? (
+        <Button variant="secondary" onClick={() => dispatch({ type: "pause", nowMs: now() })}>
+          暂停
+        </Button>
+      ) : null}
+      {session.status === "paused" ? (
+        <Button
+          disabled={sessionLimitReached}
+          onClick={() => {
+            const currentTime = now();
+            if (sessionLimitReached) return;
+            setClockMs(currentTime);
+            dispatch({ type: "resume", nowMs: currentTime });
+          }}
+        >
+          {sessionLimitReached ? "已达时间上限" : "继续"}
+        </Button>
+      ) : null}
+      {session.status !== "ready" ? (
+        <Button variant="ghost" onClick={reset}>
+          重置
+        </Button>
+      ) : null}
+      {focusMode ? (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const wasRunning = session.status === "running";
+            dispatch({ type: "pause", nowMs: now(), countsAsInterruption: false });
+            if (window.confirm("退出本次训练并返回设置？未完成的训练不会保存。")) {
+              reset();
+            } else if (wasRunning) {
+              // The child chose to stay: carry on instead of leaving the round paused.
+              const currentTime = now();
+              setClockMs(currentTime);
+              dispatch({ type: "resume", nowMs: currentTime });
+            }
+          }}
+        >
+          退出训练
+        </Button>
+      ) : null}
+      {focusMode ? (
+        <Switch
+          checked={showCompletedCells}
+          className="schulte-trainer__marking-toggle"
+          label="标记已选数字"
+          onCheckedChange={setShowCompletedCells}
+        />
+      ) : null}
+      {focusMode && isFullscreen ? (
+        <Button variant="quiet" onClick={() => void toggleFullscreen()}>
+          退出全屏
+        </Button>
+      ) : null}
+    </>
+  );
+
   const view = (
     <section
       aria-labelledby="schulte-title"
-      className="schulte-trainer"
+      className="schulte-trainer training-page"
       data-distraction-free={strategy.distractionFree ? "true" : "false"}
       data-fullscreen={isFullscreen ? "true" : "false"}
       data-session-status={session.status}
@@ -350,26 +454,36 @@ export function SchulteGridTrainer({
       tabIndex={-1}
       ref={trainerRef}
     >
-      <header className="schulte-trainer__header" hidden={focusMode}>
-        <div>
-          <Badge tone="primary">{strategy.name}</Badge>
-          <h1 id={focusMode ? undefined : "schulte-title"}>舒尔特方格</h1>
-          <p>{strategy.instructions}</p>
-          {parentPolicy ? (
-            <p>
-              单次训练上限：{parentPolicy.sessionMinutes}{" "}
-              分钟。如需更长时间，请由监护人在模块权限中调整。
-            </p>
-          ) : null}
-        </div>
-        <Link className="schulte-trainer__back" href="/child">
-          返回学习首页
-        </Link>
-      </header>
+      <TrainingPageHeader
+        description={strategy.instructions}
+        eyebrow={strategy.name}
+        hidden={focusMode}
+        icon="grid-nine"
+        {...(parentPolicy
+          ? { meta: [{ icon: "timer", label: `单次最多 ${parentPolicy.sessionMinutes} 分钟` }] }
+          : {})}
+        title="舒尔特方格"
+        {...(focusMode ? {} : { titleId: "schulte-title" })}
+      />
       {focusMode ? (
-        <h1 id="schulte-title" className="schulte-focus-title">
-          舒尔特专注训练
-        </h1>
+        <FocusBar
+          forceOpen={session.status === "paused"}
+          summary={
+            <>
+              <span className="focus-bar__key">
+                找 <strong>{currentTarget?.label}</strong>
+              </span>
+              <span>
+                <strong>{formatMilliseconds(elapsedMs)}</strong>
+              </span>
+              {session.errors > 0 ? <span>错 {session.errors}</span> : null}
+            </>
+          }
+          title="舒尔特专注训练"
+          titleId="schulte-title"
+        >
+          {actionButtons}
+        </FocusBar>
       ) : null}
 
       {error ? (
@@ -389,143 +503,95 @@ export function SchulteGridTrainer({
         </div>
       ) : null}
 
-      <div className="schulte-trainer__toolbar">
-        <Select
-          disabled={controlsLocked}
-          label="训练模式"
-          options={SCHULTE_TRAINING_MODES.map((mode) => ({
-            disabled:
-              !settings.enabledModes.includes(mode) ||
-              (isArithmeticMode(mode) && !settings.enabledSizes.includes(3)) ||
-              (parentPolicy ? !parentPolicy.allowedModes.includes(mode) : false),
-            label: getSchulteTrainingModeStrategy(mode).name,
-            value: mode,
-          }))}
-          value={session.mode}
-          onChange={(event) => {
-            const mode = schulteTrainingModeSchema.parse(event.currentTarget.value);
-            if (
-              !settings.enabledModes.includes(mode) ||
-              (parentPolicy && !parentPolicy.allowedModes.includes(mode))
-            ) {
-              setError("这个训练模式已被管理员停用");
-              return;
-            }
-            if (isArithmeticMode(mode) && !settings.enabledSizes.includes(3)) {
-              setError("算术模式需要管理员和家长允许 3×3 尺寸");
-              return;
-            }
-            replaceSession(isArithmeticMode(mode) ? 3 : session.size, mode);
-          }}
-        />
-        <Select
-          disabled={controlsLocked}
-          label="方格尺寸"
-          options={SCHULTE_GRID_SIZES.map((size) => ({
-            disabled:
-              !settings.enabledSizes.includes(size) ||
-              (isArithmeticMode(session.mode) && size !== 3) ||
-              (parentPolicy ? !parentPolicy.allowedSizes.includes(size) : false),
-            label: `${size}×${size}`,
-            value: String(size),
-          }))}
-          value={String(session.size)}
-          onChange={(event) => {
-            const size = schulteGridSizeSchema.parse(Number(event.currentTarget.value));
-            if (
-              !settings.enabledSizes.includes(size) ||
-              (isArithmeticMode(session.mode) && size !== 3)
-            ) {
-              setError("这个尺寸已被管理员停用");
-              return;
-            }
-            replaceSession(size, session.mode);
-          }}
-        />
-
-        <Switch
-          checked={showCompletedCells}
-          className="schulte-trainer__marking-toggle"
-          description="关闭后已选数字保持原样"
-          label="标记已选数字"
-          onCheckedChange={setShowCompletedCells}
-        />
-
-        <div className="schulte-trainer__actions" aria-label="训练控制">
-          {session.status === "ready" ? (
+      {focusMode ? null : (
+        <div className="schulte-trainer__toolbar">
+          <div className="schulte-trainer__actions" aria-label="训练控制">
+            {actionButtons}
+          </div>
+          <div className="schulte-trainer__quiet">
             <Button
-              size="lg"
-              onClick={() => {
-                const currentTime = now();
-                if (parentPolicy) {
-                  const decision = evaluateTrainingAccess(parentPolicy, {
-                    moduleId: "schulte-grid",
-                    mode: session.mode,
-                    nowMs: currentTime,
-                    size: session.size,
-                    usedTodayMinutes,
-                  });
-                  if (!decision.allowed) {
-                    setError(permissionDenialLabels[decision.reason]);
-                    return;
-                  }
+              aria-controls="schulte-settings-panel"
+              aria-expanded={showSettings}
+              size="sm"
+              variant="quiet"
+              onClick={() => setShowSettings((open) => !open)}
+            >
+              <Icon name="sliders-horizontal" />
+              {showSettings ? "收起设置" : "更多设置"}
+            </Button>
+            <Button size="sm" variant="quiet" onClick={() => void toggleFullscreen()}>
+              <Icon name="squares-four" />
+              {isFullscreen ? "退出全屏" : "进入全屏"}
+            </Button>
+          </div>
+          <div
+            className="schulte-trainer__settings"
+            hidden={!showSettings}
+            id="schulte-settings-panel"
+          >
+            <Select
+              disabled={controlsLocked}
+              label="训练模式"
+              options={SCHULTE_TRAINING_MODES.map((mode) => ({
+                disabled:
+                  !settings.enabledModes.includes(mode) ||
+                  (isArithmeticMode(mode) && !settings.enabledSizes.includes(3)) ||
+                  (parentPolicy ? !parentPolicy.allowedModes.includes(mode) : false),
+                label: getSchulteTrainingModeStrategy(mode).name,
+                value: mode,
+              }))}
+              value={session.mode}
+              onChange={(event) => {
+                const mode = schulteTrainingModeSchema.parse(event.currentTarget.value);
+                if (
+                  !settings.enabledModes.includes(mode) ||
+                  (parentPolicy && !parentPolicy.allowedModes.includes(mode))
+                ) {
+                  setError("这个训练模式已被管理员停用");
+                  return;
                 }
-                setFocusInPlace(
-                  trainerRef.current !== null && document.fullscreenElement === trainerRef.current,
-                );
-                setClockMs(currentTime);
-                dispatch({ type: "start", nowMs: currentTime });
-                reportTrainingEvent({ moduleId: "schulte-grid", type: "round-start" });
-              }}
-            >
-              开始训练
-            </Button>
-          ) : null}
-          {session.status === "running" ? (
-            <Button variant="secondary" onClick={() => dispatch({ type: "pause", nowMs: now() })}>
-              暂停
-            </Button>
-          ) : null}
-          {session.status === "paused" ? (
-            <Button
-              disabled={sessionLimitReached}
-              onClick={() => {
-                const currentTime = now();
-                if (sessionLimitReached) return;
-                setClockMs(currentTime);
-                dispatch({ type: "resume", nowMs: currentTime });
-              }}
-            >
-              {sessionLimitReached ? "已达时间上限" : "继续"}
-            </Button>
-          ) : null}
-          <Button variant="ghost" onClick={reset}>
-            重置
-          </Button>
-          <Button variant="secondary" onClick={() => void toggleFullscreen()}>
-            {isFullscreen ? "退出全屏" : "进入全屏"}
-          </Button>
-          {focusMode ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                const wasRunning = session.status === "running";
-                dispatch({ type: "pause", nowMs: now(), countsAsInterruption: false });
-                if (window.confirm("退出本次训练并返回设置？未完成的训练不会保存。")) {
-                  reset();
-                } else if (wasRunning) {
-                  // The child chose to stay: carry on instead of leaving the round paused.
-                  const currentTime = now();
-                  setClockMs(currentTime);
-                  dispatch({ type: "resume", nowMs: currentTime });
+                if (isArithmeticMode(mode) && !settings.enabledSizes.includes(3)) {
+                  setError("算术模式需要管理员和家长允许 3×3 尺寸");
+                  return;
                 }
+                replaceSession(isArithmeticMode(mode) ? 3 : session.size, mode);
               }}
-            >
-              退出训练
-            </Button>
-          ) : null}
+            />
+            <Select
+              disabled={controlsLocked}
+              label="方格尺寸"
+              options={SCHULTE_GRID_SIZES.map((size) => ({
+                disabled:
+                  !settings.enabledSizes.includes(size) ||
+                  (isArithmeticMode(session.mode) && size !== 3) ||
+                  (parentPolicy ? !parentPolicy.allowedSizes.includes(size) : false),
+                label: `${size}×${size}`,
+                value: String(size),
+              }))}
+              value={String(session.size)}
+              onChange={(event) => {
+                const size = schulteGridSizeSchema.parse(Number(event.currentTarget.value));
+                if (
+                  !settings.enabledSizes.includes(size) ||
+                  (isArithmeticMode(session.mode) && size !== 3)
+                ) {
+                  setError("这个尺寸已被管理员停用");
+                  return;
+                }
+                replaceSession(size, session.mode);
+              }}
+            />
+
+            <Switch
+              checked={showCompletedCells}
+              className="schulte-trainer__marking-toggle"
+              description="关闭后已选数字保持原样"
+              label="标记已选数字"
+              onCheckedChange={setShowCompletedCells}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="schulte-trainer__status" aria-live="polite">
         <div>
@@ -575,7 +641,14 @@ export function SchulteGridTrainer({
         />
       </div>
 
-      <p className="schulte-feedback" data-feedback={session.feedback} role="status">
+      <p
+        className="schulte-feedback"
+        data-feedback={session.feedback}
+        data-quiet={
+          session.status === "running" && session.feedback !== "incorrect" ? "true" : undefined
+        }
+        role="status"
+      >
         {session.status === "paused" && sessionLimitReached
           ? "已达到本次训练时限，并非卡死。当前进度仍在本页保留；如需更长训练，请由监护人调整单次上限后开始新训练。"
           : session.status === "paused"
@@ -584,13 +657,16 @@ export function SchulteGridTrainer({
               ? `目标不匹配，请寻找${currentTarget?.accessibleLabel ?? "当前目标"}。`
               : session.feedback === "correct" && session.status !== "completed"
                 ? `正确，下一目标是${currentTarget?.accessibleLabel ?? "当前目标"}。`
-                : "可以使用 Tab 键移动焦点，并按 Enter 或空格选择目标。"}
+                : "也可以用键盘：按 Tab 移动，按回车或空格选择。"}
       </p>
 
       {results ? (
         <SchulteGridResults
+          onAgain={reset}
           onSave={() => void saveTraining()}
+          previousBestMs={previousBestMs}
           result={results}
+          saveFailed={saveFailed}
           saved={savedRecordId !== null}
           saving={saving}
           session={session}

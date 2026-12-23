@@ -64,7 +64,7 @@ describe("FlashcardsApp", () => {
     await user.click(screen.getByRole("button", { name: "掌握 · 3 天" }));
 
     expect(
-      await screen.findByRole("heading", { name: "今天暂时没有待复习卡片" }),
+      await screen.findByRole("heading", { name: "复习完啦！" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "学习记录" }));
     expect(await screen.findByText(/掌握 · 3 天/)).toBeInTheDocument();

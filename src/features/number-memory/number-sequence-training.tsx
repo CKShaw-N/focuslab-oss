@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { SessionEnd } from "@/components/training";
 import { NumberTrainingFocus } from "./number-training-focus";
 
 import { Badge, Button, Card, CardBody, CardHeader, Input, Select } from "@/components/ui";
@@ -21,6 +22,9 @@ export interface NumberSequenceTrainingProps {
   readonly random?: NumberMemoryRandom;
 }
 
+/** Groups per round before the end screen. */
+const SEQUENCE_ROUND_SIZE = 5;
+
 export function NumberSequenceTraining({ random = Math.random }: NumberSequenceTrainingProps) {
   const [direction, setDirection] = useState<NumberSequenceChallenge["direction"]>("forward");
   const [length, setLength] = useState(4);
@@ -31,6 +35,7 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
+  const [round, setRound] = useState({ answered: 0, correct: 0, showEnd: false });
   const answerInput = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
 
@@ -60,6 +65,11 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
       const correct = evaluateSequenceAnswer(answer, challenge);
       // Lock the answer once a verdict is shown, so the revealed answer can't be typed back in.
       setAnswered(true);
+      setRound((count) => ({
+        ...count,
+        answered: count.answered + 1,
+        correct: count.correct + (correct ? 1 : 0),
+      }));
       reportTrainingEvent({
         moduleId: "number-memory",
         type: "answer",
@@ -75,6 +85,28 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
       setFeedback(errorMessage(error, "数字序列格式无效"));
     }
   };
+
+  if (round.showEnd) {
+    return (
+      <SessionEnd
+        facts={[
+          { label: "答对", value: `${round.correct}/${round.answered} 组` },
+          { label: "每组", value: `${length} 个数字` },
+        ]}
+        highlight={
+          round.correct === round.answered
+            ? "每一组都记对了，可以试试多记几个数字！"
+            : `记对了 ${round.correct} 组，先把画面串成小故事再记。`
+        }
+        onAgain={() => {
+          setRound({ answered: 0, correct: 0, showEnd: false });
+          createNext();
+        }}
+        title="这一轮做完啦！"
+        titleId="number-sequence-end-title"
+      />
+    );
+  }
 
   return (
     <NumberTrainingFocus title="连续数字训练">
@@ -149,8 +181,16 @@ export function NumberSequenceTraining({ random = Math.random }: NumberSequenceT
           {feedback ? (
             <div className="number-training-feedback" role="status">
               <strong>{feedback}</strong>
-              <Button ref={nextButton} variant="secondary" onClick={() => createNext()}>
-                下一组
+              <Button
+                ref={nextButton}
+                variant="secondary"
+                onClick={() =>
+                  round.answered >= SEQUENCE_ROUND_SIZE
+                    ? setRound((count) => ({ ...count, showEnd: true }))
+                    : createNext()
+                }
+              >
+                {round.answered >= SEQUENCE_ROUND_SIZE ? "看看这一轮" : "下一组"}
               </Button>
             </div>
           ) : null}
