@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from "@playwright/test";
 
 test("native Ollama protocol resets credentials and saves its reply as a note", async ({

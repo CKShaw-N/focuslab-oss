@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { loadNotes, saveNote } from "./store";
 import type { TaskNoteRepository } from "./task-domain";
 import {

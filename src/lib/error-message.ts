@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 
 // Show Zod's built-in validation messages in Chinese instead of English.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { flashcardCardDraftSchema, flashcardEntityIdSchema } from "@/modules/flashcards/schemas";
 import { generatedContentSchema } from "./contracts";
 

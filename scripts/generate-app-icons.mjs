@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 // Regenerates the PNG app icons from the SVG sources. Run: node scripts/generate-app-icons.mjs
 import { mkdir } from "node:fs/promises";
 

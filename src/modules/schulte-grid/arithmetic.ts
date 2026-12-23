@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { SCHULTE_GRID_SIZES } from "./constants";
 import { createNumericContent, shuffleValues, validateRandomValue } from "./modes/helpers";
 import type { RandomSource, SchulteGridSize, SchulteTrainingRound } from "./types";

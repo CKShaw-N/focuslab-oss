@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from "vitest";
 
 import { NUMBER_CODE_REPOSITORY_STORAGE_KEY } from "@/services/number-memory/local-storage-number-code-repository";

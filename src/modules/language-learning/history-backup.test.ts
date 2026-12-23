@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from "vitest";
 import { LANGUAGE_STORAGE_KEY, type LanguageRecord } from "./learning";
 import {

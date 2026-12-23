@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /* FocusLab offline support.
  *
  * Learning records already live on the device, so the app should open without a network.

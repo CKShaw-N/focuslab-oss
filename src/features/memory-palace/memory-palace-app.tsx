@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon } from "@/components/ui";

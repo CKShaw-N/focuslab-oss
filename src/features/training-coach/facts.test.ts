@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from "vitest";
 
 import { BREAK_TIPS, LEARNING_FACTS, ROUND_END_LINES, START_LINES, nextFact } from "./facts";

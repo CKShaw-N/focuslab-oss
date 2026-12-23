@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { initialModuleManifests } from "@/modules";
 import { SCHULTE_GRID_SIZES, SCHULTE_TRAINING_MODES } from "@/modules/schulte-grid";
 

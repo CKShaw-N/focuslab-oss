@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import Image from "next/image";
 
 import { findScene, type SceneId } from "@/modules/memory-palace/scenes";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z, ZodError } from "zod";
 
 import { TaskFrequency, type Prisma, type PrismaClient } from "@/generated/prisma/client";

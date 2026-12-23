@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from "@playwright/test";
 
 test("direct chat uses the chosen endpoint and saves a response as a note without storing the key", async ({

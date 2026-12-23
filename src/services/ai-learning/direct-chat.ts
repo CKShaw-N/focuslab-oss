@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 export const chatProtocolSchema = z.enum(["compatible", "ollama", "anthropic", "gemini"]);
 export type ChatProtocol = z.infer<typeof chatProtocolSchema>;

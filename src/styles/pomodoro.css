@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 CKShaw-N and FocusLab contributors
+ * SPDX-License-Identifier: MIT */
+
 .pomodoro-widget {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));

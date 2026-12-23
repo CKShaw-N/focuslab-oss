@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { Badge, Card, CardBody, CardHeader, EmptyState, Icon } from "@/components/ui";
 import type { ModuleOperationLog } from "@/module-system";
 

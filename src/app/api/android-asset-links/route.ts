@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { secureJson } from "@/lib/http-security";
 
 export const ANDROID_DEFAULT_PACKAGE = "io.github.ckshawn.focuslab";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { ARITHMETIC_QUESTION_OPERATIONS } from "./constants";
 import {
   arithmeticAnswerSchema,

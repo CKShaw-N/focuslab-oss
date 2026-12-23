@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { PageHeader } from "@/components/layout/page-header";
 import { ParentOverview } from "@/features/parent-controls";
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { savedLearningDraftSchema } from "./browser-draft-store";
 import { prepareFlashcardDrafts } from "@/modules/ai-learning/flashcard-preview";
 import { flashcardRepositoryEnvelopeSchema } from "@/modules/flashcards";

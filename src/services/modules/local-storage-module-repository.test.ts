@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { ZodError } from "zod";
 import { beforeEach, describe, expect, it } from "vitest";
 

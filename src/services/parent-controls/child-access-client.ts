@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { parentControlSnapshotSchema, type ParentControlSnapshot } from "@/permissions";
 
 const CHILD_ACCESS_TIMEOUT_MS = 10_000;

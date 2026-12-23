@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { MetadataRoute } from "next";
 
 /** Lets iPad, Android and desktop browsers add FocusLab to the home screen as a full-screen app. */

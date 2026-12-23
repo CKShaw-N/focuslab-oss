@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /** Dedicated opt-in local test database only; never read the application's DATABASE_URL. */
 export function validateAiTestDatabaseUrl(value: string | undefined): string {
   if (!value)

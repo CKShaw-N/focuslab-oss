@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { createProviderRegistry } from "@/modules/ai-learning/providers";
 import { createOllamaRegistration } from "./ollama-provider";
 

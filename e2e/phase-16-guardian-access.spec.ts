@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test, type Page } from "@playwright/test";
 
 async function useRole(page: Page, role: "child" | "parent" | "admin"): Promise<void> {

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 "use client";
 
 import { Badge, Card, CardBody, CardHeader, EmptyState, LoadingState } from "@/components/ui";

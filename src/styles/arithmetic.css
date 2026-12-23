@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 CKShaw-N and FocusLab contributors
+ * SPDX-License-Identifier: MIT */
+
 .arithmetic-app[data-focus-mode="true"] {
   position: fixed;
   inset: 0;

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { learnerStorageKey } from "@/modules/learner-profiles/profiles";
 import type { WorkspaceScope } from "./workspace-database";
 import { createLearnerLanguageStore, createLearnerPalaceStore } from "./learning-stores";

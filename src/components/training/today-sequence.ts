@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { initialModuleManifests } from "@/modules/catalog";
 
 /** Query parameter that carries today's list from the home page into each training. */

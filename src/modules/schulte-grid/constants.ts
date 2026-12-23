@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export const SCHULTE_BASIC_GRID_SIZES = [3, 4, 5, 6] as const;
 
 export const SCHULTE_LARGE_GRID_SIZES = [8, 10, 15] as const;

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export { ChildHome, type ChildHomeProps } from "./child-home";
 export { ChildModuleAccessGate, type ChildModuleAccessGateProps } from "./child-module-access-gate";
 export {

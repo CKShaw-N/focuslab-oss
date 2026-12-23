@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export const ARITHMETIC_OPERATIONS = [
   "add",
   "subtract",

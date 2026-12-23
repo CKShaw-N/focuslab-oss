@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { learnerStorageKey, type ProfileRegistry } from "@/modules/learner-profiles/profiles";
 import { LANGUAGE_STORAGE_KEY } from "@/modules/language-learning/learning";
 import { CUSTOM_LESSONS_KEY } from "@/modules/language-learning/custom-lessons";

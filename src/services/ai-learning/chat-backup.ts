@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 export const MAX_CHAT_BACKUP_BYTES = 2 * 1024 * 1024;
 const messageSchema = z

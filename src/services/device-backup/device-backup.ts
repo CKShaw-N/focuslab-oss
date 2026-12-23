@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * One file with every FocusLab learning record kept in this browser: local settings and
  * scores (localStorage) and the on-device databases (IndexedDB: notebook, tasks, Pomodoro,

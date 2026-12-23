@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * A line drawing of a small room with numbered stations and a dashed route,
  * so a route template reads as a walk through a place at a glance.

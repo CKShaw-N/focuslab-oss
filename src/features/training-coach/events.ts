@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Training modules report a few moments to the coach. The coach only speaks at these moments,
  * so it never interrupts a question in progress.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useRef } from "react";
 import { SessionEnd } from "@/components/training";
 import type {

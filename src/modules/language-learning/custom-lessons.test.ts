@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from "vitest";
 import { CUSTOM_LESSONS_KEY, importLanguageCourse, loadCustomLessons } from "./custom-lessons";
 import { languageHistorySchema } from "./learning";

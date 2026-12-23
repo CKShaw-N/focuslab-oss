@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { selectDueFlashcards } from "@/modules/flashcards/queue";
 import { LocalStorageFlashcardRepository } from "@/services/flashcards/local-storage-flashcard-repository";
 

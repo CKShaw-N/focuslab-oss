@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { PortalNavigation } from "@/types/navigation";
 
 import { NavigationLink } from "./navigation-link";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { cookies } from "next/headers";
 import type { GuardianDeviceSession } from "@/generated/prisma/client";
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 
 import { MODULE_CATEGORIES, MODULE_DEVICES, MODULE_PERMISSIONS, MODULE_STATUSES } from "./types";

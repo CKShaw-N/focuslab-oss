@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { learnerStorageKey, type ProfileRegistry } from "@/modules/learner-profiles/profiles";
 export type NumberImageScope = { readonly registry: ProfileRegistry; readonly id: string };
 export function numberImageDatabase(scope?: NumberImageScope): string {

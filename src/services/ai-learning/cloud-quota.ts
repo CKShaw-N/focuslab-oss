@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { generationRequestSchema } from "@/modules/ai-learning/contracts";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export const PROFILE_EVENTS = "focuslab:learner-registry-changed";
 
 /** Advisory invalidation only; no names, IDs or learning contents leave this tab. */

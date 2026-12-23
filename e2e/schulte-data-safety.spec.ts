@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from "@playwright/test";
 
 test("healthy admin settings can be backed up without changing storage", async ({ page }) => {

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { advanceTimer, initialTimer, timerSchema, type Timer, type TimerAction } from "./timer";
 import {
   workspaceDatabase,

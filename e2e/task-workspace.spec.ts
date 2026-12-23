@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { test, expect } from "@playwright/test";
 test("independent tasks save, undo completion and open mobile details", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

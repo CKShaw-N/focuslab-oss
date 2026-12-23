@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import {
   ARITHMETIC_MAX_RECORDS,
   ARITHMETIC_REPOSITORY_SCHEMA_VERSION,

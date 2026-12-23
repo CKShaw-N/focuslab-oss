@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export const NUMBER_CODE_REPOSITORY_SCHEMA_VERSION = 1 as const;
 export const NUMBER_CODE_COUNT = 100;
 export const NUMBER_CODE_MAX_OVERRIDES = NUMBER_CODE_COUNT;

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /** Configuration checks only. This module does not fetch, resolve DNS, or accept browser URLs. */
 export function validateModelEndpoint(
   address: string,

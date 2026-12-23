@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 "use client";
 import type { NumberCode } from "@/modules/number-memory";
 import { useNumberImage } from "./use-number-image";

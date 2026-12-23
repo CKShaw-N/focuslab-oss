@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /** Small, code-native pixel illustrations: no bitmap downloads or 3D effects. */
 export function PixelModuleArt({ moduleId, className }: { moduleId: string; className?: string }) {
   const palace = moduleId === "memory-palace";

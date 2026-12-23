@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 
 import { PRACTICE_DAY_MIN_SECONDS, markPracticeDay } from "./practice-days";

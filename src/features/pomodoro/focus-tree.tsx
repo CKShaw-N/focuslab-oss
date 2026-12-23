@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { TreeStage } from "./forest";
 
 const LABELS = ["一颗种子", "冒出小芽", "长出叶子", "变成小树", "长成大树"] as const;

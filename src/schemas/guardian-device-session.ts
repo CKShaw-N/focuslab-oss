@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 
 export const guardianDeviceSessionCredentialSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/u);

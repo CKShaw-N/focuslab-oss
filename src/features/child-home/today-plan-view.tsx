@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import Link from "next/link";
 
 import { todayHref } from "@/components/training/today-sequence";

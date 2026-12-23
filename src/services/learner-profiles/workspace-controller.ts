@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { ProfileRegistry } from "@/modules/learner-profiles/profiles";
 import { loadProfiles } from "./store";
 import { createLearnerWorkspace } from "./workspace";

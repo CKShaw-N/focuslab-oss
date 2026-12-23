@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 test("pending replies preserve editing and full backups reject additions without losing data", async ({

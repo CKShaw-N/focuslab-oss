@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { afterEach, expect, it, vi } from "vitest";
 import { generationRequestSchema, MAX_GENERATED_BYTES, parseGeneratedContent } from "./contracts";
 import { generateLearningDraft } from "./generate";

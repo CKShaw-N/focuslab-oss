@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { SCHULTE_GRID_SIZES, SCHULTE_TRAINING_MODES } from "./constants";
 
 export type SchulteGridSize = (typeof SCHULTE_GRID_SIZES)[number];

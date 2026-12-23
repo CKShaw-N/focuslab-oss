@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { test, expect } from "@playwright/test";
 test("notebook tasks persist completion and remain editable as plain text", async ({ page }) => {
   await page.goto("/child/notebook");

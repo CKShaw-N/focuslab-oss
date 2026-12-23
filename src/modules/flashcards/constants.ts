@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export const FLASHCARD_REPOSITORY_SCHEMA_VERSION = 1 as const;
 export const FLASHCARD_REVIEW_RATINGS = ["again", "hard", "good", "easy"] as const;
 export const FLASHCARD_REVIEW_STRATEGIES = ["fixed", "ebbinghaus", "leitner"] as const;

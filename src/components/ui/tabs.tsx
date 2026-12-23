@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";

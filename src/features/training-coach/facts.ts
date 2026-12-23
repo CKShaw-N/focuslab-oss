@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * "你知道吗" facts the coach shows at natural breaks, and the short encouragement lines.
  *

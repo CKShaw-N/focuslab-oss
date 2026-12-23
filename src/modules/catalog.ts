@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { ModuleRegistry } from "@/module-system";
 
 import { arithmeticManifest } from "./arithmetic/manifest";

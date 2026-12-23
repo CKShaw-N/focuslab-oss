@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export { HeroTrainingCard, type HeroTrainingCardProps } from "./hero-training-card";
 export { ModuleCard, type ModuleCardProps } from "./module-card";
 export {

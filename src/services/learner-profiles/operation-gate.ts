@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /** In-memory lifetime only. Does not replace cross-tab coordination or authorization. */
 export function createOperationGate() {
   let closed = false;

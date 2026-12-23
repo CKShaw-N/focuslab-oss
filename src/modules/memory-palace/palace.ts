@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 import { DEMO_PALACE_ID, demoPalaceContent, findScene, SCENE_IDS } from "./scenes";
 import { DEMO_MAP_PALACE_ID, demoMapRoute, geoPointSchema, mapViewSchema } from "./map-route";

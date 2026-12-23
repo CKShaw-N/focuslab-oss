@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Works out whether the page is running inside the FocusLab Android app (a Trusted
  * Web Activity). Google Play does not allow payment or donation links other than its

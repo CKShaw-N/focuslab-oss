@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { SCHULTE_TRAINING_MODES } from "../constants";
 import { schulteTrainingModeSchema } from "../schemas";
 import type { SchulteTrainingMode, TrainingModeStrategy } from "../types";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { ModuleCard } from "@/components/training";
 import { isModuleInDevelopment } from "@/modules/development-status";
 import type { AppIconName } from "@/types/icon";

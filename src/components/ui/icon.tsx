@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { classNames } from "@/lib/class-names";
 import type { AppIconName } from "@/types/icon";
 

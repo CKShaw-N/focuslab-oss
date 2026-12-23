@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { Locator, Page } from "@playwright/test";
 
 /** Focus screens tuck pause, reset and exit behind a small handle. */

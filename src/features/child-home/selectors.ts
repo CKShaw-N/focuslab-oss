@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { ModuleRegistry, type ModuleDefinition } from "@/module-system";
 
 import { childAudienceSchema } from "./schemas";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, it } from "vitest";
 import { changeTaskCompletion, createTaskNote, projectTasks, taskRemarks } from "./task-domain";
 const note = createTaskNote(

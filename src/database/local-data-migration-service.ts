@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { createHash } from "node:crypto";
 
 import { z, ZodError } from "zod";

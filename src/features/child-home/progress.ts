@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * "我的进步": a few numbers a child can read at a glance, taken from records already kept
  * on this device (idea from Elevate and Peak, which show each skill improving over time).

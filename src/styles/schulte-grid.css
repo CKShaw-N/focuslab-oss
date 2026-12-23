@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 CKShaw-N and FocusLab contributors
+ * SPDX-License-Identifier: MIT */
+
 .schulte-trainer {
   width: min(100%, 72rem);
   min-height: calc(100vh - 8rem);

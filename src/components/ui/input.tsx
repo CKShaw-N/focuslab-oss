@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { forwardRef, useId, type InputHTMLAttributes } from "react";
 
 import { classNames } from "@/lib/class-names";

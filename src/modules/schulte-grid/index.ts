@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export {
   DEFAULT_SCHULTE_SETTINGS,
   SCHULTE_BASIC_GRID_SIZES,

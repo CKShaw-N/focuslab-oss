@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 export { createInitialModuleRegistry, initialModuleManifests } from "./catalog";
 export * from "./arithmetic";
 export { flashcardsManifest } from "./flashcards/manifest";

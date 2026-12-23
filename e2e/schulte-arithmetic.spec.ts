@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from "@playwright/test";
 import { SCHULTE_TRAINING_MODES } from "../src/modules/schulte-grid/constants";
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Built-in beginner English lessons, written for FocusLab (MIT like the rest of the code).
  * Keep each lesson's existing items in place: saved results refer to items by index,

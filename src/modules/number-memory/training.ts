@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { NUMBER_CODE_CHOICE_COUNT } from "./constants";
 import { numberSequenceAnswerSchema, numberSequenceLengthSchema } from "./schemas";
 import type { NumberChoiceQuestion, NumberCode, NumberSequenceChallenge } from "./types";

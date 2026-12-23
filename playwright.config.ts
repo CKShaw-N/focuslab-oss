@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://localhost:3100";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from "vitest";
 import { exportBackup, mergeBackup, parseBackup, MAX_BACKUP_BYTES } from "./backup";
 import type { Note } from "./store";

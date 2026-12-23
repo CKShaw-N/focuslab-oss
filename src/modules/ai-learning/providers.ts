@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { z } from "zod";
 import { generationRequestSchema } from "./contracts";
 import { generateLearningDraft, type LearningContentProvider } from "./generate";

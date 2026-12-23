@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import { readValidatedJson, secureJson } from "@/lib/http-security";
 import { productionGuardianPasswordUpdateSchema } from "@/schemas";
 import {

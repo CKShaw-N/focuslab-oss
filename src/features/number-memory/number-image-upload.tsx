@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 "use client";
 import { useRef, useState } from "react";
 import { Button, ConfirmDialog, Icon } from "@/components/ui";

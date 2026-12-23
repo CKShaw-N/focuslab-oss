@@ -1,3 +1,6 @@
+// Copyright (c) 2026 CKShaw-N and FocusLab contributors
+// SPDX-License-Identifier: MIT
+
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
